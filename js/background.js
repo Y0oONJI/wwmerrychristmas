@@ -22,7 +22,7 @@ document.currentScript.insertAdjacentHTML("afterend", `
   // 점이 아주 많아서(수만 개) 한 점씩 그리지 않고, 픽셀을 직접 칠해서 가볍게 그려요
   const cv = document.querySelector(".bg-dots");
   const ctx = cv.getContext("2d");
-  let cols = 0, rows = 0, phase, rate, img, buf;
+  let cols = 0, rows = 0, phase, rate, img, buf, lastW = 0;
 
   function resize() {
     cv.width = innerWidth; cv.height = innerHeight;
@@ -33,6 +33,7 @@ document.currentScript.insertAdjacentHTML("afterend", `
     rate = new Float32Array(cols * rows).map(() => 0.5 + Math.random());
     img = ctx.createImageData(cv.width, cv.height);
     buf = new Uint32Array(img.data.buffer);
+    lastW = innerWidth;
   }
 
   const pack = ([r, g, b], a) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0; // 픽셀 색 한 칸(RGBA)
@@ -63,6 +64,10 @@ document.currentScript.insertAdjacentHTML("afterend", `
   }
 
   resize();
-  addEventListener("resize", () => { resize(); if (still) draw(0); });
+  // 휴대폰은 스크롤할 때 주소창 때문에 높이가 계속 바뀌어요 → 가로가 바뀌거나 높이가 모자랄 때만 다시 만들어요
+  addEventListener("resize", () => {
+    if (innerWidth === lastW && innerHeight <= cv.height) return;
+    resize(); draw(performance.now());
+  });
   still ? draw(0) : requestAnimationFrame(loop);
 })();

@@ -1,0 +1,9 @@
+// Cloudflare 배포 설정 — 프로젝트 폴더에서 `npx wrangler deploy` 한 줄이면 이 설정대로 올라가요.
+// 주소: https://wwmerrychristmas.oin0ojy.workers.dev
+{
+  "name": "wwmerrychristmas",          // Cloudflare에 보이는 프로젝트 이름 (= 주소 앞부분)
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "."                   // 이 폴더 전체를 올려요 — 올리지 않을 파일은 .assetsignore 에 적어요
+  }
+}

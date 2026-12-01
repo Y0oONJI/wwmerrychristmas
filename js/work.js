@@ -4,6 +4,8 @@
 const id = parseInt(new URLSearchParams(location.search).get("id"), 10);
 const w = works[id - 1];
 const root = document.getElementById("detail");
+// 작품 정보에 " < & 같은 글자가 있어도 화면이 깨지지 않게 바꿔줘요
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 
 if (!w) {
   root.innerHTML = `<p class="not-found">Work not found. <a href="index.html#work">Back to Work</a></p>`;
@@ -17,14 +19,14 @@ if (!w) {
       <div class="text-inner">
         <div class="num">${id}</div>
         <div class="body">
-          <h1 class="title">${w.title}</h1>
-          <p class="artist">${w.artist}</p>
-          <p class="desc">${w.description || ""}</p>
+          <h1 class="title">${esc(w.title)}</h1>
+          <p class="artist">${esc(w.artist)}</p>
+          <p class="desc">${esc(w.description)}</p>
           <div class="nav">${prev}<a href="index.html#work">All Works</a>${next}</div>
         </div>
       </div>
     </section>
     <section class="images">
-      ${w.images.map(src => `<img src="${src}" alt="${w.title}">`).join("")}
+      ${w.images.map(src => `<img src="${esc(src)}" alt="${esc(w.title)}">`).join("")}
     </section>`;
 }

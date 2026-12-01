@@ -1,0 +1,9 @@
+# 배포할 때 올리지 않을 파일 (사이트에 필요 없는 것들)
+.git
+.gitignore
+.wrangler
+.DS_Store
+.assetsignore
+wrangler.jsonc
+README.md
+assets/title.svg

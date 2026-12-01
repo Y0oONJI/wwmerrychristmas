@@ -18,9 +18,7 @@ body { background: transparent; color: var(--text); font-family: var(--font); }
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(255, 255, 255, 0.7);   /* 반투명 + 흐림 → 뒤 배경이 은은하게 비쳐요 */
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.92);  /* 거의 흰 반투명 (뒤를 흐리게 하는 효과는 Safari에서 깜빡여서 안 써요) */
 }
 .site-header .inner {
   padding: 28px 28px; /* 위아래 / 양옆 여백 */
@@ -35,8 +33,8 @@ body { background: transparent; color: var(--text); font-family: var(--font); }
 
 /* ── 공통 배경 ── 연한 흑백 그라데이션 + 자글자글 점 (js/background.js) */
 .bg-fx { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
-.bg-fx .bg-dots { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; } /* 점이 뭉개지지 않게 */
-.bg-blob { position: absolute; border-radius: 50%; filter: blur(80px); animation: bg-drift 24s ease-in-out infinite alternate; }
+.bg-fx .bg-dots { position: absolute; left: 0; top: 0; } /* 크기는 js가 화면에 맞춰요 */
+.bg-blob { position: absolute; border-radius: 50%; filter: blur(80px); will-change: transform; animation: bg-drift 24s ease-in-out infinite alternate; }
 .bg-blob.b1 { width: 55vw; height: 55vw; left: -10vw; top: -15vw; background: #f2f2ef; }
 .bg-blob.b2 { width: 45vw; height: 45vw; right: -12vw; top: 20vh;  background: #f7f7f5; animation-duration: 30s; }
 .bg-blob.b3 { width: 50vw; height: 50vw; left: 25vw;  bottom: -25vw; background: #efefec; animation-duration: 36s; }
