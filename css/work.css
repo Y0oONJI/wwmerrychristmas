@@ -2,6 +2,7 @@
 
 /* 왼쪽: 글 / 오른쪽: 이미지 */
 .detail {
+  background: var(--bg);  /* 상세 내용은 흰 바탕 */
   display: grid;
   grid-template-columns: 1fr 2fr;
   border-top: 1px solid var(--line);

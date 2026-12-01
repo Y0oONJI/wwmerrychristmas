@@ -10,7 +10,9 @@ function onResizeDone(fn, el = document.documentElement) {
 }
 
 // 유리 글자 모양 만들기 — 표지 크기에 맞춰 글자를 그리고, 그 모양대로 유리 효과를 오려내요
-// 위: The Materiality / 가운데: of / 아래: Christmas (조금 더 크게, 아래 끝에 닿게)
+// 위: Materiality / 가운데: of / 아래: Christmas (아래 끝에 살짝 잘리게)
+// 모바일(세로 화면)에서는 글자 전체를 90도 눕혀서 세로로 길게 써요
+const GLASS_LINES = { top: "Materiality", middle: "of", bottom: "Christmas" };
 const GLASS_FONT = "700 100px Inter, Helvetica Neue, Arial, sans-serif";
 function drawGlassTitle() {
   const W = hero.clientWidth, H = hero.clientHeight;
@@ -19,25 +21,32 @@ function drawGlassTitle() {
   cv.width = W * dpr; cv.height = H * dpr;
   const ctx = cv.getContext("2d");
   ctx.scale(dpr, dpr);
+
+  // 모바일: 캔버스를 시계 방향으로 90도 돌려서, 돌린 화면 기준(가로 H, 세로 W)으로 똑같이 배치
+  const vertical = W < 600;
+  const w = vertical ? H : W;   // 글자가 놓이는 방향의 길이
+  const h = vertical ? W : H;
+  if (vertical) { ctx.translate(W, 0); ctx.rotate(Math.PI / 2); }
+
   ctx.fillStyle = "#fff";
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   if ("letterSpacing" in ctx) ctx.letterSpacing = "-2px"; // 살짝 좁게
 
-  // 각 줄이 차지할 너비(표지 너비 대비)로 글자 크기를 정해요
+  // 위·아래 줄이 같은 너비가 되도록 글자 크기를 정해요
   const fit = (text, ratio) => {
     ctx.font = GLASS_FONT;
-    return 100 * (W * ratio) / ctx.measureText(text).width;
+    return 100 * (w * ratio) / ctx.measureText(text).width;
   };
-  const topSize = fit("The Materiality", 0.96);
-  const bottomSize = fit("Christmas", 0.98);
+  const topSize = fit(GLASS_LINES.top, 0.96);
+  const bottomSize = fit(GLASS_LINES.bottom, 0.96);
   const font = size => GLASS_FONT.replace("100px", size.toFixed(1) + "px");
 
   ctx.font = font(topSize);
-  ctx.fillText("The Materiality", W / 2, topSize * 0.82);           // 맨 위
-  ctx.fillText("of", W / 2, H / 2 + topSize * 0.35);                // 가운데
+  ctx.fillText(GLASS_LINES.top, w / 2, topSize * 0.8);                 // 맨 위
+  ctx.fillText(GLASS_LINES.middle, w / 2, h / 2 + topSize * 0.35);     // 가운데
   ctx.font = font(bottomSize);
-  ctx.fillText("Christmas", W / 2, H - bottomSize * 0.02);          // 맨 아래 (살짝 잘리게)
+  ctx.fillText(GLASS_LINES.bottom, w / 2, h - bottomSize * 0.02);      // 맨 아래 (살짝 잘리게)
 
   document.documentElement.style.setProperty("--glass-mask", `url(${cv.toDataURL()})`);
   document.getElementById("glassTitle").classList.add("ready"); // 글자 모양이 생긴 뒤에만 보이게
@@ -97,7 +106,7 @@ const grid = document.getElementById("work");
 
 // 썸네일 효과 고르기: "duotone"(한 색조) / "frosted"(서리 유리) / "reeded"(골진 유리) / "blur"(흐리게) / "grain"(입자) / "none"(원본)
 // "compare"는 비교 모드 — 줄마다 다른 효과가 들어가요. 하나로 정하면 그 이름으로 바꾸면 돼요.
-const THUMB_STYLE = "frosted";
+const THUMB_STYLE = "blur";
 const COMPARE = ["duotone", "frosted", "reeded", "blur"]; // 1줄, 2줄, 3줄, 4줄 순서
 works.forEach((w, i) => {
   const card = document.createElement("a");

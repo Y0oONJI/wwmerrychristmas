@@ -16,7 +16,9 @@ css/common.css      모든 페이지 공통 — 색·폰트·선 색(:root), 헤
 css/main.css        메인 페이지 전용
 css/work.css        상세 페이지 전용
 
+js/background.js    공통 배경 — 흑백 그라데이션 + 자글자글 점 (점 크기·간격·속도는 맨 위 BG)
 js/header.js        공통 헤더 (메뉴는 여기서 수정)
+js/footer.js        공통 푸터 (문구는 여기서 수정)
 js/main.js          메인 페이지 동작 — 유리 글자, 작품 카드, 썸네일 효과
 js/work.js          상세 페이지 동작
 ```
@@ -28,5 +30,5 @@ js/work.js          상세 페이지 동작
 | 작품 추가·수정 | `data/works.js` |
 | 배경색·글자색·선 색·폰트 | `css/common.css` 맨 위 `:root` |
 | 헤더 메뉴 | `js/header.js` |
-| 썸네일 효과 (frosted / duotone / reeded / blur / none) | `js/main.js`의 `THUMB_STYLE` |
+| 썸네일 효과 (blur / frosted / duotone / reeded / none) | `js/main.js`의 `THUMB_STYLE` |
 | 카드 길이 | `css/main.css`의 `.card` `aspect-ratio` |

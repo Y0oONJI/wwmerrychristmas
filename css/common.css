@@ -2,7 +2,7 @@
 
 :root {
   --header-h: 80px;   /* 실제 높이는 js/header.js가 재서 다시 넣어요 */
-  --bg: #f6f6f1;      /* 배경색 — 이상하면 #fff로 바꾸면 돼요 */
+  --bg: #fff;         /* 배경색 (미색으로 하려면 #f6f6f1) */
   --text: #1a1a1a;    /* 글자색 */
   --sub: #a8a8a3;     /* 연한 글자색 */
   --line: #dcdcd5;    /* 선 색 (연하게) */
@@ -10,7 +10,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
-body { background: var(--bg); color: var(--text); font-family: var(--font); }
+body { background: transparent; color: var(--text); font-family: var(--font); }
 
 /* ── 공통 헤더 ── */
 
@@ -18,7 +18,9 @@ body { background: var(--bg); color: var(--text); font-family: var(--font); }
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--bg);
+  background: rgba(255, 255, 255, 0.7);   /* 반투명 + 흐림 → 뒤 배경이 은은하게 비쳐요 */
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 .site-header .inner {
   padding: 28px 28px; /* 위아래 / 양옆 여백 */
@@ -31,6 +33,28 @@ body { background: var(--bg); color: var(--text); font-family: var(--font); }
 .site-header nav a { font-size: 15px; text-transform: uppercase; letter-spacing: 0.02em; }
 .site-header nav a:hover { text-decoration: underline; }
 
+/* ── 공통 배경 ── 연한 흑백 그라데이션 + 자글자글 점 (js/background.js) */
+.bg-fx { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
+.bg-fx .bg-dots { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; } /* 점이 뭉개지지 않게 */
+.bg-blob { position: absolute; border-radius: 50%; filter: blur(80px); animation: bg-drift 24s ease-in-out infinite alternate; }
+.bg-blob.b1 { width: 55vw; height: 55vw; left: -10vw; top: -15vw; background: #f2f2ef; }
+.bg-blob.b2 { width: 45vw; height: 45vw; right: -12vw; top: 20vh;  background: #f7f7f5; animation-duration: 30s; }
+.bg-blob.b3 { width: 50vw; height: 50vw; left: 25vw;  bottom: -25vw; background: #efefec; animation-duration: 36s; }
+@keyframes bg-drift { to { transform: translate(6vw, 4vh) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .bg-blob { animation: none; } }
+
+/* ── 공통 푸터 ── 페이지 맨 아래 여백 겸 */
+.site-footer { margin-top: 120px; }   /* 내용과 푸터 사이 여백 */
+.site-footer .inner {
+  padding: 28px 28px 40px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--sub);
+}
+.site-footer a { color: inherit; text-decoration: none; }
+.site-footer a:hover { color: var(--text); }
+
 /* 헤더에 가려지지 않게 Work로 이동할 때 헤더 높이만큼 띄워요 */
 #work { scroll-margin-top: var(--header-h); }
 
@@ -39,4 +63,6 @@ body { background: var(--bg); color: var(--text); font-family: var(--font); }
   .site-header .inner { padding: 20px 16px; }
   .site-header .site-title,
   .site-header nav a { font-size: 13px; }
+  .site-footer { margin-top: 64px; }
+  .site-footer .inner { padding: 20px 16px 32px; font-size: 12px; }
 }
