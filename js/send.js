@@ -1,0 +1,70 @@
+// ── 카드 쓰기 페이지(send.html) ──
+// send.html?w=작품번호 로 열어요 (받은 카드에서 답장할 땐 &to=이름 이 미리 채워져요).
+// 쓰는 대로 오른쪽 편지에 바로 보이고, "Make a card"를 누르면 카드 링크가 만들어져요.
+
+const params = new URLSearchParams(location.search);
+const wi = workIndex(params.get("w"));
+const form = document.getElementById("cardForm");
+const result = document.querySelector(".result");
+const makeBtn = form.querySelector(".make");
+const count = form.querySelector(".count");
+
+document.title = `Send “${works[wi].title}” — The Materiality of Christmas`;
+document.querySelector(".work-name").textContent = works[wi].title;
+document.querySelector(".work-artist").textContent = works[wi].artist;
+
+// 글자 수 제한
+form.to.maxLength = form.from.maxLength = CARD_LIMIT.name;
+form.m.maxLength = CARD_LIMIT.message;
+if (params.get("to")) form.to.value = params.get("to").slice(0, CARD_LIMIT.name);
+
+// 미리보기 편지
+const letter = buildLetter(wi);
+document.querySelector(".preview").appendChild(letter.el);
+
+const values = () => ({ to: form.to.value.trim(), m: form.m.value.trim(), from: form.from.value.trim() });
+function update() {
+  const v = values();
+  letter.fill(v);
+  count.textContent = `${form.m.value.length} / ${CARD_LIMIT.message}`;
+  makeBtn.disabled = !(v.to && v.m && v.from); // 세 칸 다 써야 만들 수 있어요
+}
+form.addEventListener("input", update);
+update();
+
+// 카드 만들기 → 링크
+let cardUrl = "";
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  if (makeBtn.disabled) return;
+  cardUrl = new URL(`card.html?d=${encodeCard({ w: wi + 1, ...values() })}`, location.href).href;
+  result.querySelector(".link").textContent = cardUrl;
+  result.querySelector(".open").href = cardUrl;
+  form.hidden = true;
+  result.hidden = false;
+});
+result.querySelector(".edit").addEventListener("click", () => { result.hidden = true; form.hidden = false; });
+
+// 링크 복사
+const copyBtn = result.querySelector(".copy");
+copyBtn.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(cardUrl);
+  } catch {
+    // 복사가 막힌 브라우저: 링크 글자를 선택해둬서 직접 복사할 수 있게
+    const range = document.createRange();
+    range.selectNodeContents(result.querySelector(".link"));
+    getSelection().removeAllRanges(); getSelection().addRange(range);
+  }
+  copyBtn.textContent = "Copied!";
+  setTimeout(() => { copyBtn.textContent = "Copy link"; }, 1600);
+});
+
+// 휴대폰 공유 창 (카톡·인스타 DM 등) — 지원하는 브라우저에서만 버튼이 보여요
+const shareBtn = result.querySelector(".share");
+if (navigator.share) {
+  shareBtn.hidden = false;
+  shareBtn.addEventListener("click", () => {
+    navigator.share({ title: "A card for you", text: `To. ${values().to} — a Christmas card is waiting for you.`, url: cardUrl }).catch(() => {});
+  });
+}

@@ -11,8 +11,8 @@ if (!w) {
   root.innerHTML = `<p class="not-found">Work not found. <a href="index.html#work">Back to Work</a></p>`;
 } else {
   document.title = `${w.title} — The Materiality of Christmas`;
-  const prev = id > 1 ? `<a href="work.html?id=${id - 1}">← Prev</a>` : `<span></span>`;
-  const next = id < works.length ? `<a href="work.html?id=${id + 1}">Next →</a>` : `<span></span>`;
+  const prev = id > 1 ? `<a href="work.html?id=${id - 1}" aria-label="Previous work"><span class="chev left" aria-hidden="true"></span></a>` : `<span></span>`;
+  const next = id < works.length ? `<a href="work.html?id=${id + 1}" aria-label="Next work"><span class="chev" aria-hidden="true"></span></a>` : `<span></span>`;
   root.className = "detail";
   root.innerHTML = `
     <section class="text">
@@ -22,6 +22,10 @@ if (!w) {
           <h1 class="title">${esc(w.title)}</h1>
           <p class="artist">${esc(w.artist)}</p>
           <p class="desc">${esc(w.description)}</p>
+          <div class="actions">
+            <a class="send-btn" href="send.html?w=${id}">Send a card</a>
+            <button class="share-btn" type="button">Share</button>
+          </div>
           <div class="nav">${prev}<a href="index.html#work">All Works</a>${next}</div>
         </div>
       </div>
@@ -29,4 +33,5 @@ if (!w) {
     <section class="images">
       ${w.images.map(src => `<img src="${esc(src)}" alt="${esc(w.title)}">`).join("")}
     </section>`;
+  root.querySelector(".share-btn").addEventListener("click", () => openShare(id - 1)); // 인스타 공유 이미지 (js/share.js)
 }

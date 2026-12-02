@@ -1,12 +1,19 @@
 /* ── 작품 상세 페이지(work.html) 전용 스타일 ── */
 
+/* 상세 페이지는 점 배경 없이 끝까지 흰 바탕.
+   헤더 / 내용 / 푸터를 위에서 아래로 쌓고, 내용(.detail)이 남는 높이를 다 채워서
+   세로선이 늘 푸터 위 가로선까지 닿게 해요 (내용이 짧아도 푸터는 화면 맨 아래) */
+body { background: var(--bg); display: flex; flex-direction: column; min-height: 100vh; }
+.site-footer { margin-top: 0; border-top: 1px solid var(--line); } /* 푸터 위 가로선 — 세로선이 여기서 닫혀요 */
+/* 상세 페이지는 선이 화면 끝까지 가는 표 모양이라, 헤더·푸터 글자도 화면 끝 여백에 맞춰요 (큰 화면에서도) */
+.site-header .inner, .site-footer .inner { max-width: none; }
+
 /* 왼쪽: 글 / 오른쪽: 이미지 */
 .detail {
-  background: var(--bg);  /* 상세 내용은 흰 바탕 */
   display: grid;
   grid-template-columns: 1fr 2fr;
   border-top: 1px solid var(--line);
-  min-height: calc(100vh - var(--header-h));
+  flex: 1;                     /* 남는 높이를 다 채워요 */
 }
 
 .detail .text {
@@ -16,19 +23,33 @@
   position: sticky;            /* 이미지를 내려도 글은 따라와요 */
   top: var(--header-h);
 }
-.detail .num { font-size: 14px; color: var(--sub); padding: 12px 28px; border-bottom: 1px solid var(--line); }
-.detail .body { padding: 24px 28px 40px; }
-.detail .title { font-size: 15px; font-weight: 500; line-height: 1.5; }
-.detail .artist { margin-top: 16px; font-size: 14px; }
-.detail .desc { margin-top: 40px; font-size: 13px; line-height: 1.8; white-space: pre-line; }
-.detail .nav { margin-top: 48px; display: flex; justify-content: space-between; font-size: 13px; }
+.detail .num { font-size: var(--fs-1); color: var(--sub); padding: var(--sp-3) var(--gutter); border-bottom: 1px solid var(--line); }
+.detail .body { padding: var(--sp-5) var(--gutter) var(--sp-7); }
+.detail .title { font-family: var(--font-title); font-size: var(--fs-5); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; word-break: keep-all; }
+.detail .artist { margin-top: var(--sp-3); font-family: var(--font-title); font-size: var(--fs-3); }
+.detail .desc { margin-top: var(--sp-7); font-family: var(--font-title); font-size: var(--fs-3); line-height: 1.8; white-space: pre-line; word-break: keep-all; } /* 한글은 단어 단위로 줄바꿈 */
+/* 카드 보내기 · 공유 버튼 */
+.detail .actions { margin-top: var(--sp-7); display: flex; gap: var(--sp-2); }
+.detail .send-btn, .detail .share-btn {
+  display: inline-block;
+  padding: var(--sp-3) var(--sp-4);
+  font: inherit; font-size: var(--fs-2);
+  border: 1px solid var(--text);
+  color: #fff; background: var(--text);
+  text-decoration: none; cursor: pointer;
+}
+.detail .share-btn { color: var(--text); background: transparent; }
+.detail .send-btn:hover, .detail .share-btn:hover { opacity: 0.85; }
+.detail .nav { margin-top: var(--sp-6); display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-1); }
 .detail .nav a { color: var(--sub); text-decoration: none; }
 .detail .nav a:hover { color: var(--text); }
+.detail .nav .chev { font-size: var(--fs-4); margin: 0; }     /* 이전·다음 꺾쇠는 크게 */
+.detail .nav a[aria-label] { padding: var(--sp-2); margin: calc(var(--sp-2) * -1); } /* 누르기 쉽게 영역만 넓혀요 */
 
-.detail .images { padding: 28px; display: flex; flex-direction: column; gap: 28px; }
-.detail .images img { display: block; max-width: 100%; max-height: calc(100vh - var(--header-h) - 56px); width: auto; height: auto; margin: 0 auto; } /* 한 화면 안에 다 보이게 */
+.detail .images { padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-6); }
+.detail .images img { display: block; max-width: 100%; max-height: calc(100vh - var(--header-h) - var(--sp-6) * 2); width: auto; height: auto; margin: 0 auto; } /* 한 화면 안에 다 보이게 */
 
-.not-found { padding: 80px 28px; font-size: 14px; }
+.not-found { padding: var(--sp-9) var(--gutter); font-size: var(--fs-2); }
 .not-found a { color: inherit; }
 
 /* 모바일: 글 위, 이미지 아래 */
@@ -36,5 +57,5 @@
   .detail { grid-template-columns: 1fr; }
   .detail .text { border-right: 0; border-bottom: 1px solid var(--line); }
   .detail .text-inner { position: static; }
-  .detail .images { padding: 16px; gap: 16px; }
+  .detail .images { padding: var(--gutter); gap: var(--sp-4); }
 }

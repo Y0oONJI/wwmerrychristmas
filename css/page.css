@@ -1,0 +1,24 @@
+/* ── 글 페이지(개인정보 처리방침 등) 전용 스타일 ── */
+
+body { background: var(--bg); }
+
+.doc {
+  max-width: calc(680px + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: var(--sp-8) var(--gutter) 0;
+  font-family: var(--font-title);
+  font-size: var(--fs-3);
+  line-height: 1.8;
+  word-break: keep-all;
+}
+.doc h1 { font-size: var(--fs-5); font-weight: 600; line-height: 1.25; }
+.doc .doc-meta { margin-top: var(--sp-2); font-family: var(--font); font-size: var(--fs-1); color: var(--sub); }
+.doc h2 { margin-top: var(--sp-7); font-size: var(--fs-3); font-weight: 600; }
+.doc p, .doc ul, .doc table { margin-top: var(--sp-3); }
+.doc > p:first-of-type { margin-top: var(--sp-6); }
+.doc ul { padding-left: 1.2em; }
+.doc li + li { margin-top: var(--sp-1); }
+
+.doc table { width: 100%; border-collapse: collapse; font-size: var(--fs-2); }
+.doc th, .doc td { padding: var(--sp-2) var(--sp-3) var(--sp-2) 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.doc th { font-weight: 600; border-bottom-color: var(--text); }

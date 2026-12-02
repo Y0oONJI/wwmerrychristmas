@@ -2,15 +2,46 @@
 
 :root {
   --header-h: 80px;   /* 실제 높이는 js/header.js가 재서 다시 넣어요 */
-  --bg: #fff;         /* 배경색 (미색으로 하려면 #f6f6f1) */
+  --bg: #fff;         /* 배경색 (미색으로 하려면 #f5f5f5) */
   --text: #1a1a1a;    /* 글자색 */
-  --sub: #a8a8a3;     /* 연한 글자색 */
-  --line: #dcdcd5;    /* 선 색 (연하게) */
-  --font: "DM Mono", "Courier New", monospace; /* 타자기 느낌 폰트 */
+  --sub: #a3a3a3;     /* 연한 글자색 */
+  --line: #dddddd;    /* 선 색 (연하게) */
+  --font: "DM Mono", "Pretendard Variable", Pretendard, "Courier New", monospace; /* 영문·숫자는 타자기 느낌 DM Mono, 한글은 Pretendard */
+
+  /* ── 글자 규칙 ── 크기는 아래 다섯 단계만 써요
+     정보(번호·라벨·메뉴·버튼): DM Mono / 작품 제목·작가 이름·설명·사람이 쓴 글: Pretendard
+     (타자기 글꼴로 한글을 쓰면 띄어쓰기가 넓게 벌어져서, 한글이 들어갈 수 있는 글은 Pretendard 로) */
+  --font-title: "Pretendard Variable", Pretendard, -apple-system, sans-serif; /* 작품 제목·작가 이름 */
+  --fs-1: 11px;   /* 정보 — 번호, 라벨, 작은 안내 */
+  --fs-2: 13px;   /* 작은 글 — 메뉴, 버튼, 작가 이름 */
+  --fs-3: 15px;   /* 본문 — 설명, 메시지, 입력 */
+  --fs-4: 20px;   /* 소제목 — 쓰기 페이지 작품 제목 */
+  --fs-5: 32px;   /* 큰 제목 — 상세 페이지 작품 제목 */
+
+  /* ── 간격 규칙 ── 여백은 아래 단계만 써요 (숫자를 새로 만들지 말고 여기서 골라 쓰기) */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px; --sp-10: 128px;
+  --gutter: 32px;     /* 화면 양옆 여백 — 헤더·내용·푸터가 모두 이 선에 맞춰져요 */
+  --max-w: 1464px;    /* 내용 최대 너비 (양옆 여백 포함) — 큰 화면에서도 헤더·내용·푸터 끝선이 같아요 */
 }
+@media (max-width: 600px) { :root { --gutter: 16px; } }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
-body { background: transparent; color: var(--text); font-family: var(--font); }
+[hidden] { display: none !important; } /* hidden 이 붙은 건 어떤 스타일이 있어도 숨겨요 */
+
+/* 꺾쇠(셰브론) — 화살표 대신 써요. 기본은 오른쪽, .left 왼쪽, .up 위 */
+.chev {
+  display: inline-block;
+  width: 0.42em; height: 0.42em;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: translateY(-0.08em) rotate(45deg);
+  vertical-align: middle;
+  margin-left: 0.15em;
+}
+.chev.left { transform: translateY(-0.08em) rotate(-135deg); margin: 0 0.15em 0 0; }
+.chev.up   { transform: translateY(0.08em) rotate(-45deg); }
+body { background: transparent; color: var(--text); font-family: var(--font); letter-spacing: -0.02em; } /* 자간 살짝 좁게 (고정폭 영문이 덜 벌어져 보이게) */
 
 /* ── 공통 헤더 ── */
 
@@ -18,49 +49,89 @@ body { background: transparent; color: var(--text); font-family: var(--font); }
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(255, 255, 255, 0.92);  /* 거의 흰 반투명 (뒤를 흐리게 하는 효과는 Safari에서 깜빡여서 안 써요) */
+  background: rgba(255, 255, 255, 0.5);   /* 반투명 유리 — 숫자가 작을수록 더 투명 */
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);             /* 뒤 흐림 정도 */
 }
 .site-header .inner {
-  padding: 28px 28px; /* 위아래 / 양옆 여백 */
+  max-width: var(--max-w); margin: 0 auto;
+  padding: var(--sp-4) var(--gutter); /* 위아래 / 양옆 여백 — 위아래를 줄이면 헤더가 얇아져요 */
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 .site-header a { color: inherit; text-decoration: none; }
 .site-header .site-title,
-.site-header nav a { font-size: 15px; text-transform: uppercase; letter-spacing: 0.02em; }
+.site-header nav a { font-size: var(--fs-3); font-weight: 500; text-transform: uppercase; } /* DM Mono는 500이 제일 두꺼워요 */
 .site-header nav a:hover { text-decoration: underline; }
 
 /* ── 공통 배경 ── 연한 흑백 그라데이션 + 자글자글 점 (js/background.js) */
 .bg-fx { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
 .bg-fx .bg-dots { position: absolute; left: 0; top: 0; } /* 크기는 js가 화면에 맞춰요 */
 .bg-blob { position: absolute; border-radius: 50%; filter: blur(80px); will-change: transform; animation: bg-drift 24s ease-in-out infinite alternate; }
-.bg-blob.b1 { width: 55vw; height: 55vw; left: -10vw; top: -15vw; background: #f2f2ef; }
-.bg-blob.b2 { width: 45vw; height: 45vw; right: -12vw; top: 20vh;  background: #f7f7f5; animation-duration: 30s; }
-.bg-blob.b3 { width: 50vw; height: 50vw; left: 25vw;  bottom: -25vw; background: #efefec; animation-duration: 36s; }
+.bg-blob.b1 { width: 55vw; height: 55vw; left: -10vw; top: -15vw; background: #f2f2f2; }
+.bg-blob.b2 { width: 45vw; height: 45vw; right: -12vw; top: 20vh;  background: #f7f7f7; animation-duration: 30s; }
+.bg-blob.b3 { width: 50vw; height: 50vw; left: 25vw;  bottom: -25vw; background: #efefef; animation-duration: 36s; }
 @keyframes bg-drift { to { transform: translate(6vw, 4vh) scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .bg-blob { animation: none; } }
 
 /* ── 공통 푸터 ── 페이지 맨 아래 여백 겸 */
-.site-footer { margin-top: 120px; }   /* 내용과 푸터 사이 여백 */
+.site-footer { margin-top: var(--sp-10); }   /* 내용과 푸터 사이 여백 */
 .site-footer .inner {
-  padding: 28px 28px 40px;
+  max-width: var(--max-w); margin: 0 auto;
+  padding: var(--sp-6) var(--gutter) var(--sp-7);
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: var(--fs-1);
   color: var(--sub);
 }
 .site-footer a { color: inherit; text-decoration: none; }
 .site-footer a:hover { color: var(--text); }
+
+/* ── 맨 위로 버튼 ── 한 화면 넘게 내려가면 오른쪽 아래에 나타나요 (js/footer.js) */
+.to-top {
+  position: fixed; z-index: 20;
+  right: var(--gutter); bottom: var(--gutter);
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--text); border-radius: 50%;
+  background: var(--bg); color: var(--text);
+  font-size: var(--fs-3);
+  cursor: pointer;
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity 0.25s, visibility 0.25s, transform 0.25s, background 0.15s, color 0.15s;
+}
+.to-top .chev { margin: 0; transform: translateY(0.12em) rotate(-45deg); }
+.to-top.on { opacity: 1; visibility: visible; transform: none; }
+@media (hover: hover) { .to-top:hover { background: var(--text); color: var(--bg); } }
 
 /* 헤더에 가려지지 않게 Work로 이동할 때 헤더 높이만큼 띄워요 */
 #work { scroll-margin-top: var(--header-h); }
 
 /* 모바일: 헤더 글자를 줄여서 한 줄에 들어가게 */
 @media (max-width: 600px) {
-  .site-header .inner { padding: 20px 16px; }
+  .site-header .inner { padding: var(--sp-3) var(--gutter); }
   .site-header .site-title,
-  .site-header nav a { font-size: 13px; }
-  .site-footer { margin-top: 64px; }
-  .site-footer .inner { padding: 20px 16px 32px; font-size: 12px; }
+  .site-header nav a { font-size: var(--fs-2); }
+  .site-footer { margin-top: var(--sp-8); }
+  .site-footer .inner { padding: var(--sp-5) var(--gutter) var(--sp-6); }
 }
+
+/* ── 작품 장식 도형 ── 메인(트리·목록)과 카드 페이지 공통 (js/ornament.js) */
+.particle {
+  position: absolute;
+  width: var(--s); height: var(--s);
+  background: var(--c);
+  transform: translate(-50%, -50%);
+}
+.particle-in {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: calc(100% * var(--k)); height: calc(100% * var(--k));
+  background: var(--c);
+  transform: translate(-50%, -50%);   /* 정가운데 */
+}
+.p-circle { border-radius: 50%; }
+.p-square { border-radius: 0; }
+/* 마름모: 네모를 45도 돌려요. 대각선이 길어 보이니 조금 줄여서 다른 도형과 같은 크기로 보이게 */
+.particle.p-diamond { width: calc(var(--s) * 0.8); height: calc(var(--s) * 0.8); transform: translate(-50%, -50%) rotate(45deg); }

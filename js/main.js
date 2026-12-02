@@ -78,40 +78,10 @@ document.fonts.load(GLASS_FONT).finally(() => {
 // ── 트리 장식 = 작품 ── 작품 하나당 장식 하나, 옆에 작품 번호
 // 장식 모양·색은 작품 번호로 정해져서 늘 같아요 (아래 씰 칸에도 같은 장식이 찍혀요).
 // 마우스를 올리면 작품 미리보기가 뜨고, 누르면 그 작품으로 가요.
-const ORNAMENT = {
-  size: 20,           // 크기 (px) — 전부 같은 크기 (모바일은 0.8배)
-  colors: ["#EB4034", "#F4AEEE", "#99DB8A", "#FFF7C2", "#BDEFFC", "#2D4BF0", "#FF7A2E", "#E64BC8", "#5FE39A", "#F6C343"],
-  nested: 0.55,       // 안에 작은 도형이 하나 더 들어갈 확률 (0~1)
-};
-const ORNAMENT_SHAPES = ["circle", "square", "diamond"]; // 동그라미 / 네모 / 마름모(네모를 45도 돌린 것) — 모서리는 전부 뾰족하게
-
+// (장식 모양·색 정하는 규칙은 js/ornament.js 에 있어요 — 받는 카드 페이지도 같이 써요)
 // 트리 영역 — 트리 사진(779×1480) 위에서 잎이 있는 부분을 세모로 잡았어요. 사진을 바꾸면 이 좌표만 맞춰주면 돼요.
 const TREE_IMG = { w: 779, h: 1480 };
 const TREE_AREA = [[400, 160], [30, 1340], [760, 1340]]; // 꼭대기, 왼쪽 아래, 오른쪽 아래 (사진 픽셀 기준)
-
-// 번호마다 늘 같은 값이 나오는 주사위 (새로고침해도 12번 장식은 늘 같은 모양·색)
-function dice(seed) {
-  let x = (seed * 2654435761) >>> 0;
-  return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; };
-}
-// 작품 i 의 장식 모양 하나 만들기 (트리에도, 씰 칸에도 씀)
-function makeOrnamentShape(i) {
-  const r = dice(i + 1), pickR = arr => arr[Math.floor(r() * arr.length)];
-  const outer = works[i].color || pickR(ORNAMENT.colors);
-  const el = document.createElement("span");
-  el.className = `particle p-${pickR(ORNAMENT_SHAPES)}`;
-  el.style.setProperty("--c", outer);
-  if (r() < ORNAMENT.nested) {
-    // 안쪽 도형: 다른 색, 조금 작게, 정가운데에
-    const inner = document.createElement("span");
-    inner.className = `particle-in p-${r() < 0.6 ? "circle" : "square"}`;
-    let c2; do { c2 = pickR(ORNAMENT.colors); } while (c2 === outer);
-    inner.style.setProperty("--c", c2);
-    inner.style.setProperty("--k", (0.35 + r() * 0.3).toFixed(2)); // 바깥 대비 크기
-    el.appendChild(inner);
-  }
-  return el;
-}
 
 const ornamentLayer = document.createElement("div");
 ornamentLayer.className = "ornaments";
@@ -199,25 +169,36 @@ function placeOrnaments() {
 hangOrnaments();
 onResizeDone(placeOrnaments, hero);
 
-// ── 작품 목록 ── 선으로 나눈 그리드. 칸마다 번호·제목·작가·재료, 아래에 작품 이미지
-// 이미지는 칸 폭에 꽉 차고 높이는 원래 비율 그대로 (안 잘려요). 한 줄 높이는 그 줄에서 제일 긴 칸에 맞춰져요.
+// ── 작품 목록 ── 종이를 벽에 붙인 것처럼 자유롭게 배치
+// 보이지 않는 칸에 하나씩 넣고, 칸 안에서 크기·좌우 위치·높이를 조금씩 다르게 해서 자유로워 보이게 해요 (겹치거나 몰리지 않게).
+// 배치는 작품 번호로 정해져서 새로고침해도 같아요. 이미지는 원래 비율 그대로, 테두리 없이 종이째로.
 const grid = document.getElementById("work");
-const THUMB_BLUR = true;         // 썸네일을 흑백+흐리게 (마우스를 올리면 원본) — false 면 원본 그대로
+const THUMB_GRAY = true;         // 썸네일을 흑백으로 (마우스를 올리면 원래 색) — false 면 원래 색 그대로
+const LOOSE = {
+  width: [0.6, 0.95],            // 칸 폭 대비 종이 크기 (최소, 최대)
+  drop: 0.35,                    // 칸 안에서 아래로 내려가는 정도 (종이 크기 대비, 0이면 줄 맞춤)
+};
 works.forEach((w, i) => {
+  const r = dice(i + 101);
   const card = document.createElement("a");
   card.href = `work.html?id=${i + 1}`; // 누르면 상세 페이지로
-  card.className = THUMB_BLUR ? "card fx-blur" : "card";
+  card.className = THUMB_GRAY ? "card fx-gray" : "card";
   card.id = `work-${i + 1}`;
+  card.style.setProperty("--w", (LOOSE.width[0] + r() * (LOOSE.width[1] - LOOSE.width[0])).toFixed(2));
+  card.style.setProperty("--drop", (r() * LOOSE.drop).toFixed(2));
+  card.style.justifySelf = ["start", "center", "end"][Math.floor(r() * 3)];
+  const capRight = r() < 0.5;                                   // 이름표를 왼쪽/오른쪽 중 어디에
+  const corner = ["tl", "tr", "bl", "br"][Math.floor(r() * 4)]; // 장식이 붙는 모서리
   card.innerHTML = `
-    <div class="info">
-      <div class="no"><span>${String(i + 1).padStart(2, "0")}</span><span class="mark"></span></div>
-      <h2 class="title">${esc(w.title)}</h2>
-      <p class="artist">${esc(w.artist)}</p>
-      ${w.medium ? `<p class="medium">${esc(w.medium)}</p>` : ""}
-    </div>
-    <div class="image">
+    <div class="paper">
       ${w.images[0] ? `<img src="${esc(w.images[0])}" alt="${esc(w.title)}" loading="lazy">` : `<div class="placeholder"></div>`}
+      <span class="confetti ${corner}"></span>
+    </div>
+    <div class="caption${capRight ? " right" : ""}">
+      <span class="no">${String(i + 1).padStart(2, "0")}</span>
+      <span class="title">${esc(w.title)}</span>
+      <span class="artist">${esc(w.artist)}</span>
     </div>`;
-  card.querySelector(".mark").appendChild(makeOrnamentShape(i)); // 트리에 달린 것과 같은 장식
+  card.querySelector(".confetti").appendChild(makeOrnamentShape(i)); // 트리에 달린 것과 같은 장식
   grid.appendChild(card);
 });

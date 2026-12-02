@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Send a card — The Materiality of Christmas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"> <!-- 한글: Pretendard -->
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/card.css">
+  <link rel="stylesheet" href="css/send.css">
+</head>
+<body>
+
+  <script src="js/header.js"></script>
+
+  <!-- 카드 쓰기 — send.html?w=작품번호 로 열어요. 왼쪽에서 쓰면 오른쪽 편지에 바로 보여요 (js/send.js) -->
+  <main class="send-page" id="sendPage">
+    <section class="compose">
+      <h1 class="work-name"></h1>
+      <p class="work-artist"></p>
+
+      <form id="cardForm" novalidate>
+        <label class="field">
+          <span>To.</span>
+          <input name="to" type="text" autocomplete="off" required placeholder="받는 사람 이름">
+        </label>
+        <label class="field">
+          <span>Message <em class="count"></em></span>
+          <textarea name="m" rows="6" required placeholder="따뜻한 한마디를 적어주세요"></textarea>
+        </label>
+        <label class="field">
+          <span>From.</span>
+          <input name="from" type="text" autocomplete="off" required placeholder="보내는 사람 이름">
+        </label>
+        <button class="make" type="submit" disabled>Make a card</button>
+      </form>
+
+      <!-- 카드를 만들면 나와요 -->
+      <div class="result" hidden>
+        <p class="done">Your card is ready</p>
+        <p class="link"></p>
+        <div class="actions">
+          <button class="copy" type="button">Copy link</button>
+          <button class="share" type="button" hidden>Share</button>
+          <a class="open" target="_blank" rel="noopener">Open the card <span class="chev" aria-hidden="true"></span></a>
+        </div>
+        <button class="edit" type="button"><span class="chev left" aria-hidden="true"></span> Edit</button>
+      </div>
+    </section>
+
+    <section class="preview" aria-label="Preview"></section>
+  </main>
+
+  <script src="data/works.js"></script>
+  <script src="js/ornament.js"></script>
+  <script src="js/letter.js"></script>
+  <script src="js/send.js"></script>
+  <script src="js/sparkle.js"></script>
+
+</body>
+</html>

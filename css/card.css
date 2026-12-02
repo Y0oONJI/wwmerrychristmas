@@ -1,0 +1,43 @@
+/* ── 받은 카드 페이지(card.html) 전용 스타일 ── */
+
+body { background: var(--bg); }  /* 흰 바탕 */
+
+.card-page {
+  min-height: calc(100vh - var(--header-h));
+  display: flex; flex-direction: column; align-items: center;
+  padding: var(--sp-8) var(--gutter) var(--sp-9);
+}
+
+/* 편지가 놓이는 자리 */
+.stage { position: relative; width: min(360px, 100%); }
+
+/* ── 편지 ── */
+.letter {
+  position: relative;
+  background: var(--bg);
+  padding: var(--sp-5);
+  border: 1px solid var(--line);   /* 흰 바탕 위 흰 편지 — 가는 선으로만 구분 */
+  font-size: var(--fs-3); line-height: 1.7;
+}
+.letter-top { display: flex; justify-content: space-between; font-size: var(--fs-1); color: var(--sub); }
+
+/* 씰(우표) — 가장자리 물결 + 안쪽 레이스 점, 작품은 원래 비율 그대로 */
+.stamp { position: relative; width: 62%; margin: var(--sp-5) auto 0; }
+.stamp svg { display: block; width: 100%; height: auto; overflow: visible;  }
+.stamp .paper { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.stamp .lace { fill: var(--line); }   /* 레이스 구멍 같은 점 */
+.stamp-ornament { --s: 22px; position: absolute; right: calc(var(--sp-2) * -1); top: calc(var(--sp-2) * -1); width: 22px; height: 22px; z-index: 1; } /* 씰에 붙은 트리 장식 */
+.stamp-ornament .particle { left: 50%; top: 50%; }
+.stamp-caption { display: block; margin-top: var(--sp-3); text-align: center; font-family: var(--font-title); font-size: var(--fs-1); line-height: 1.4; color: var(--sub); }
+.stamp-caption .t { display: block; font-size: var(--fs-2); font-weight: 600; color: var(--text); word-break: keep-all; }
+
+/* 사람이 쓴 글(이름·메시지)은 한글 띄어쓰기가 자연스럽게 전부 Pretendard */
+.letter .to, .letter .msg, .letter .from { font-family: var(--font-title); }
+.letter .to { margin-top: var(--sp-6); font-weight: 600; }
+.letter .msg { margin-top: var(--sp-2); white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
+.letter .from { margin-top: var(--sp-5); text-align: right; font-weight: 600; }
+
+/* 편지 아래 버튼 */
+.after { display: flex; gap: var(--sp-6); margin-top: var(--sp-6); font-size: var(--fs-2); }
+.after a { color: var(--text); text-decoration: none; }
+.after a:hover { text-decoration: underline; }

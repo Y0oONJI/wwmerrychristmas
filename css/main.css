@@ -1,7 +1,7 @@
 /* ── 메인 페이지(index.html) 전용 스타일 ── */
 
 /* 양옆 최대 너비 */
-.container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+.container { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter); } /* 헤더·푸터와 같은 끝선 */
 
 /* ── 맨 위: 표지 (유리 글자) ── */
 .hero {
@@ -35,9 +35,8 @@
 .ornament .particle { position: absolute; left: 50%; top: 50%; transition: transform 0.25s cubic-bezier(.2,.8,.2,1); }
 .ornament-no {                              /* 장식 옆 작은 번호 */
   position: absolute;
-  left: calc(100% + 3px); top: 60%;
-  font-size: 10px; line-height: 1;
-  letter-spacing: 0.02em;
+  left: calc(100% + var(--sp-1)); top: 60%;
+  font-size: var(--fs-1); line-height: 1;
   white-space: nowrap;
   padding: 1px 2px;
   background: #fff;                         /* 어두운 트리 위에서도 읽히게 */
@@ -48,32 +47,13 @@
 }
 .ornament:focus:not(:focus-visible) { outline: none; }
 
-/* 장식 도형 (트리·씰 칸 공통) */
-.particle {
-  position: absolute;
-  width: var(--s); height: var(--s);
-  background: var(--c);
-  transform: translate(-50%, -50%);
-}
-.particle-in {
-  position: absolute;
-  left: 50%; top: 50%;
-  width: calc(100% * var(--k)); height: calc(100% * var(--k));
-  background: var(--c);
-  transform: translate(-50%, -50%);   /* 정가운데 */
-}
-.p-circle { border-radius: 50%; }
-.p-square { border-radius: 0; }
-/* 마름모: 네모를 45도 돌려요. 대각선이 길어 보이니 조금 줄여서 다른 도형과 같은 크기로 보이게 */
-.particle.p-diamond { width: calc(var(--s) * 0.8); height: calc(var(--s) * 0.8); transform: translate(-50%, -50%) rotate(45deg); }
-
 /* 마우스를 올리면 뜨는 작품 미리보기 */
 .ornament-tip {
   position: absolute; z-index: 6;
-  display: flex; gap: 10px; align-items: center;
-  width: 230px; padding: 8px;
+  display: flex; gap: var(--sp-3); align-items: center;
+  width: 240px; padding: var(--sp-2);
   background: #fff;
-  font-size: 11px; line-height: 1.4;
+  font-size: var(--fs-1); line-height: 1.4;
   transform: translate(0, -50%);
   opacity: 0; visibility: hidden;
   transition: opacity 0.2s, visibility 0.2s;
@@ -82,51 +62,53 @@
 .ornament-tip.left { transform: translate(-100%, -50%); }
 .ornament-tip.on { opacity: 1; visibility: visible; }
 .ornament-tip img { width: 64px; height: 64px; object-fit: cover; flex: none; filter: grayscale(1); }
-.ornament-tip .tip-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ornament-tip .tip-text { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
 .ornament-tip .no { color: var(--sub); }
+.ornament-tip b { font-family: var(--font-title); font-size: var(--fs-2); font-weight: 600; line-height: 1.35; }
+.ornament-tip .tip-text > span:last-child { font-family: var(--font-title); color: var(--sub); }
 
-/* ── 아래: 작품 목록 ── 선으로 나눈 그리드 (한 줄에 3칸) */
+/* ── 아래: 작품 목록 ── 종이를 벽에 붙인 것처럼 자유롭게 (배치 규칙은 js/main.js 의 LOOSE) */
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--grid-line);
-  border-left: 1px solid var(--grid-line);
-  --grid-line: #1a1a1a;     /* 칸 선 색 */
+  grid-template-columns: repeat(4, 1fr);  /* 보이지 않는 칸 — 한 줄에 4개 */
+  column-gap: var(--sp-7);
+  row-gap: var(--sp-8);
+  align-items: start;
+  padding: var(--sp-9) 0 0;
 }
 .card {
-  display: flex;
-  flex-direction: column;   /* 위: 글 / 아래: 이미지 (사이 빈 공간은 칸마다 달라요) */
-  min-width: 0;
-  background: var(--bg);    /* 칸 안은 흰 바탕 — 배경 점이 비치지 않게 */
-  border-right: 1px solid var(--grid-line);
-  border-bottom: 1px solid var(--grid-line);
+  width: calc(var(--w) * 100%);           /* 칸 폭 대비 크기 (작품마다 달라요) */
+  margin-top: calc(var(--drop) * 100%);   /* 칸 안에서 살짝 아래로 */
   color: inherit;
   text-decoration: none;
+  min-width: 0;
 }
-.card .info { padding: 20px 22px 40px; }
-.card .no {                 /* 번호 + 트리 장식, 아래에 가는 선 */
-  display: flex; align-items: center; justify-content: space-between;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--grid-line);
-  font-size: 13px;
-}
-.card .mark { --s: 12px; position: relative; width: 12px; height: 12px; flex: none; }
-.card .mark .particle { left: 50%; top: 50%; }
-.card .title { margin-top: 16px; font-size: 14px; font-weight: 500; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.02em; }
-.card .artist { margin-top: 10px; font-size: 13px; }
-.card .medium { margin-top: 2px; font-size: 13px; color: var(--sub); }
-/* 이미지: 칸 폭에 꽉, 원래 비율 그대로, 칸 바닥에 붙어요 */
-.card .image { margin-top: auto; overflow: hidden; }
-.card .image img { display: block; width: 100%; height: auto; }
-.card .image .placeholder { aspect-ratio: 4 / 3; }
+/* 종이: 이미지 그대로, 테두리 없이 (아주 옅은 그림자로 종이를 붙인 느낌만) */
+.card .paper { position: relative; }
+.card .paper img { display: block; width: 100%; height: auto; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.card .paper .placeholder { aspect-ratio: 4 / 5; background: #f2f2f2; }
+/* 컨페티: 종이 모서리에 스티커처럼 붙은 트리 장식 */
+.card .confetti { --s: 22px; position: absolute; width: 22px; height: 22px; z-index: 1; }
+.card .confetti .particle { left: 50%; top: 50%; }
+.card .confetti.tl { left: -8px;  top: -8px; }
+.card .confetti.tr { right: -8px; top: -8px; }
+.card .confetti.bl { left: -8px;  bottom: -8px; }
+.card .confetti.br { right: -8px; bottom: -8px; }
+/* 이름표: 번호 · 제목 / 작가 — 아주 작게 */
+/* 이름표: 번호(정보) → 제목 → 작가 */
+.card .caption { margin-top: var(--sp-2); line-height: 1.4; }
+.card .caption.right { text-align: right; }
+.card .caption .no { display: block; font-size: var(--fs-1); color: var(--sub); }
+.card .caption .title { display: block; margin-top: var(--sp-1); font-family: var(--font-title); font-size: var(--fs-2); font-weight: 600; word-break: keep-all; }
+.card .caption .artist { display: block; font-family: var(--font-title); font-size: var(--fs-1); color: var(--sub); }
 
-/* ── 썸네일 통일 효과 ── 기법이 다른 작품들을 목록에서 한 톤으로 묶어줘요. 마우스를 올리면 원본이 보여요. (js/main.js 의 THUMB_BLUR) */
-.card .image img { transition: filter 0.3s; }
-.card.fx-blur .image img { filter: grayscale(1) blur(5px); } /* 흐리게 */
+/* ── 썸네일 통일 효과 ── 기법이 다른 작품들을 목록에서 한 톤으로 묶어줘요. 마우스를 올리면 원본이 보여요. (js/main.js 의 THUMB_GRAY) */
+.card .paper img { transition: filter 0.3s; }
+.card.fx-gray .paper img { filter: grayscale(1); } /* 흑백 */
 .card:focus:not(:focus-visible) { outline: none; }               /* 마우스로 누를 땐 테두리 숨김 */
-.card:focus-visible { outline: 2px solid var(--text); outline-offset: -3px; } /* 키보드로 이동할 땐 지금 칸이 보이게 */
+.card:focus-visible { outline: 2px solid var(--text); outline-offset: var(--sp-1); } /* 키보드로 이동할 땐 지금 작품이 보이게 */
 @media (hover: hover) {
-  .card:hover .image img { filter: none; }
+  .card:hover .paper img { filter: none; }
 }
 
 /* ── 유리 글자: 반투명 + 뒤가 흐리게 비치는 큰 글자 ── */
@@ -136,7 +118,7 @@
   z-index: 3;              /* 트리 위, 파티클 아래 */
   pointer-events: none;
   overflow: hidden;
-  background: #ecece8;                     /* 유리 색 (글자 색) — 뒤 배경을 덮어서 글자 속은 점 없이 매끈하게 */
+  background: #ececec;                     /* 유리 색 (글자 색) — 뒤 배경을 덮어서 글자 속은 점 없이 매끈하게 */
   /* 뒤를 흐리게 비추는 효과(backdrop-filter)는 움직이는 배경 위에서 Safari가 깜빡여서,
      같은 트리 사진을 흐리게 한 장 더 깔아서 '비쳐 보이는' 걸 흉내 내요 */
   -webkit-mask: center / 100% 100% no-repeat;  /* 글자 모양 그림은 js가 붙여요 */
@@ -151,6 +133,6 @@
   opacity: 0.9;
 }
 .glass-title:not(.ready) { visibility: hidden; } /* 글자 모양이 그려지기 전엔 숨겨서 흰 판이 번쩍이지 않게 */
-/* 화면이 좁으면 3칸 → 2칸 → 1칸 */
-@media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 600px)  { .grid { grid-template-columns: 1fr; } }
+/* 화면이 좁으면 한 줄에 4개 → 3개 → 2개 */
+@media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px)  { .grid { grid-template-columns: repeat(2, 1fr); column-gap: var(--sp-4); row-gap: var(--sp-7); padding-top: var(--sp-8); } }
