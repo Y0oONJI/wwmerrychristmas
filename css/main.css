@@ -67,6 +67,59 @@
 .ornament-tip b { font-family: var(--font-title); font-size: var(--fs-2); font-weight: 600; line-height: 1.35; }
 .ornament-tip .tip-text > span:last-child { font-family: var(--font-title); color: var(--sub); }
 
+/* 표지 오른쪽 위에 걸린 양말 (장식) */
+.hero-socks {
+  position: absolute; z-index: 5;
+  right: 0; top: var(--sp-5);
+  width: 110px; height: auto;               /* 양말 크기 */
+  pointer-events: none;
+}
+@media (max-width: 600px) { .hero-socks { width: 80px; } }
+
+/* 다녀간 산타 수 — 산타가 내민 손바닥 위에 문구가 떠 있어요 (숫자는 js/santa.js 가 채워요)
+   손 사진은 왼쪽·아래가 잘린 모양이라, 잘린 면이 안 보이게 화면 왼쪽 끝 + 표지 맨 아래에 딱 붙여요.
+   (표지는 overflow: hidden 이라 표지 밖, 페이지 기준으로 띄워요 — 표지 맨 아래 = 첫 화면 맨 아래) */
+.santa-count {
+  position: absolute; z-index: 5;
+  left: 0;
+  top: 100vh; top: 100svh;                  /* 첫 화면 맨 아래에 */
+  transform: translate(-8%, -100%);        /* 왼쪽 잘린 소매는 화면 밖으로 밀어서 팔·손만 보이게 + 사진 아래쪽 끝을 맞춰요 */
+  width: 180px;                             /* 손 크기 — 문구 위치도 이 크기를 따라가요 */
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.santa-count img { display: block; width: 100%; height: auto; } /* 사진 전체가 보이게 (잘리지 않게) */
+.santa-msg {
+  position: absolute;
+  left: 82%; bottom: 86%;                   /* 손바닥 바로 위 (손 사진 기준 비율) */
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
+  font-family: var(--font-title);
+  font-size: var(--fs-3);
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+}
+.santa-msg .pill {                          /* 첫 줄: 코랄 알약 위에 검정 알약(숫자)이 겹쳐요 */
+  display: inline-flex; align-items: center;
+  background: #ec615d;
+  border-radius: 999px;
+  padding-right: var(--sp-3);
+}
+.santa-msg .num {
+  background: var(--text);
+  border-radius: 999px;
+  padding: 5px var(--sp-2);
+  margin-right: 3px;                        /* "12명"과 "의" 사이 */
+  font-weight: 700;
+}
+.santa-msg .box { background: var(--text); padding: 5px var(--sp-2); } /* 둘째 줄: 검정 네모 */
+@media (max-width: 600px) {
+  .santa-count { width: 140px; }
+  .santa-msg { font-size: var(--fs-2); }
+}
+.santa-count.on { opacity: 1; }
+
 /* ── 아래: 작품 목록 ── 종이를 벽에 붙인 것처럼 자유롭게 (배치 규칙은 js/main.js 의 LOOSE) */
 .grid {
   display: grid;

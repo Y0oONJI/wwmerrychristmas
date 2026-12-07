@@ -3,7 +3,16 @@
 {
   "name": "wwmerrychristmas",          // Cloudflare에 보이는 프로젝트 이름 (= 주소 앞부분)
   "compatibility_date": "2026-11-27",
+  "main": "worker/index.js",          // 방문자 수 세는 코드 (/api/santa)
   "assets": {
-    "directory": "."                   // 이 폴더 전체를 올려요 — 올리지 않을 파일은 .assetsignore 에 적어요
-  }
+    "directory": ".",                  // 이 폴더 전체를 올려요 — 올리지 않을 파일은 .assetsignore 에 적어요
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",                 // 방문자 수를 저장하는 DB
+      "database_name": "wwmerrychristmas",
+      "database_id": "여기에-DB-ID"     // `npx wrangler d1 create wwmerrychristmas` 하면 나오는 id 를 붙여넣어요
+    }
+  ]
 }

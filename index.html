@@ -15,6 +15,7 @@
 
   <script src="js/background.js"></script>
   <script src="js/header.js"></script>
+  <script src="js/santa.js" defer></script>
 
   <div class="container">
 
@@ -23,11 +24,18 @@
     <div class="glass-title" id="glassTitle">
       <img class="glass-tree" src="assets/images/tree.webp" alt="" aria-hidden="true"> <!-- 글자 속으로 비치는 흐린 트리 -->
     </div>
+    <img class="hero-socks" src="assets/images/socks.png" alt="" aria-hidden="true"> <!-- 오른쪽 위에 걸린 양말 -->
   </section>
 
   <main class="grid" id="work"></main>
 
   </div>
+
+  <div class="santa-count" id="santaCount"> <!-- 화면 왼쪽 끝에서 나온 산타 손 위에 "N명의 산타가 다녀갔어요!" (js/santa.js) -->
+    <p class="santa-msg" aria-live="polite"><span class="pill"><b class="num"></b>의 산타가</span><span class="box">다녀갔어요!</span></p>
+    <img src="assets/images/santa-hand.png" alt="" aria-hidden="true">
+  </div>
+
 
   <script src="data/works.js"></script>
   <script src="js/ornament.js"></script>
