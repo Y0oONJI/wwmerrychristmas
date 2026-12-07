@@ -6,7 +6,7 @@ const SPARKLE = {
   amount: 3,      // 마우스가 움직일 때 한 번에 나오는 가루 수
   size: [1.5, 3.5],   // 네모 가루 크기 (최소, 최대 px)
   life: 1600,     // 꼬리 가루가 사라지기까지 시간 (ms) — 클수록 꼬리가 길어요
-  gravity: 0.02,  // 아래로 떨어지는 정도
+  gravity: 0.04,  // 아래로 떨어지는 정도
   cursor: true,   // 포인터 자체도 트리 모양으로 바꾸기
 
   burst: {        // 누르면 팡!
@@ -14,6 +14,7 @@ const SPARKLE = {
     size: [2, 5],     // 터지는 가루 크기
     speed: [2, 6],    // 퍼지는 빠르기
     life: 900,        // 사라지기까지 시간 (ms)
+    gravity: 0.18,    // 퍼진 뒤 아래로 떨어지는 정도 (작으면 공중에 멈춘 것처럼 보여요)
     ring: 34,         // 퍼지는 동그라미 크기 (px, 0 이면 동그라미 없음)
     colors: ["#1a1a1a", "#8a8a8a", "#b4b4b4", "#d2d2d2"],
   },
@@ -61,7 +62,7 @@ const SPARKLE = {
           y: (lastY ?? y) + (y - (lastY ?? y)) * k + rand(-5, 5),
           vx: rand(-0.4, 0.4), vy: rand(-0.6, 0.2),
           size: rand(...SPARKLE.size), born: performance.now(),
-          life: SPARKLE.life * rand(0.7, 1.1), drag: 0.99, gravity: SPARKLE.gravity,
+          life: SPARKLE.life * rand(0.7, 1.1), drag: 0.98, gravity: SPARKLE.gravity,
           color: pick(SPARKLE.colors),
         });
       }
@@ -80,7 +81,7 @@ const SPARKLE = {
         x: e.clientX, y: e.clientY,
         vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
         size: rand(...B.size), born: now,
-        life: B.life * rand(0.7, 1.1), drag: 0.9, gravity: 0.06,  // 확 퍼졌다가 금방 느려져요
+        life: B.life * rand(0.7, 1.1), drag: 0.93, gravity: B.gravity,  // 확 퍼졌다가 느려지면서 아래로 흩날려요
         color: pick(B.colors),
       });
     }
