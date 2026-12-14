@@ -67,22 +67,14 @@
 .ornament-tip b { font-family: var(--font-title); font-size: var(--fs-2); font-weight: 600; line-height: 1.35; }
 .ornament-tip .tip-text > span:last-child { font-family: var(--font-title); color: var(--sub); }
 
-/* 표지 오른쪽 위에 걸린 양말 (장식) */
-.hero-socks {
-  position: absolute; z-index: 5;
-  right: 0; top: var(--sp-5);
-  width: 110px; height: auto;               /* 양말 크기 */
-  pointer-events: none;
-}
-@media (max-width: 600px) { .hero-socks { width: 80px; } }
-
 /* 다녀간 산타 수 — 산타가 내민 손바닥 위에 문구가 떠 있어요 (숫자는 js/santa.js 가 채워요)
    손 사진은 왼쪽·아래가 잘린 모양이라, 잘린 면이 안 보이게 화면 왼쪽 끝 + 표지 맨 아래에 딱 붙여요.
    (표지는 overflow: hidden 이라 표지 밖, 페이지 기준으로 띄워요 — 표지 맨 아래 = 첫 화면 맨 아래) */
 .santa-count {
   position: absolute; z-index: 5;
   left: 0;
-  top: 100vh; top: 100svh;                  /* 첫 화면 맨 아래에 */
+  --lift: 64px;                             /* 첫 화면 맨 아래에서 얼마나 올릴지 — 숫자가 클수록 위로 */
+  top: calc(100vh - var(--lift)); top: calc(100svh - var(--lift));
   transform: translate(-8%, -100%);        /* 왼쪽 잘린 소매는 화면 밖으로 밀어서 팔·손만 보이게 + 사진 아래쪽 끝을 맞춰요 */
   width: 180px;                             /* 손 크기 — 문구 위치도 이 크기를 따라가요 */
   opacity: 0;
