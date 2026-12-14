@@ -42,6 +42,7 @@ form.addEventListener("submit", e => {
   result.querySelector(".open").href = cardUrl;
   form.hidden = true;
   result.hidden = false;
+  track("Card Made", { work_no: wi + 1 });
 });
 result.querySelector(".edit").addEventListener("click", () => { result.hidden = true; form.hidden = false; });
 
@@ -50,14 +51,16 @@ const copyBtn = result.querySelector(".copy");
 copyBtn.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(cardUrl);
+    copyBtn.textContent = "Copied!";
   } catch {
-    // 복사가 막힌 브라우저: 링크 글자를 선택해둬서 직접 복사할 수 있게
+    // 복사가 막힌 브라우저: 링크 글자를 선택해둬서 직접 복사할 수 있게 하고, 그렇다고 알려줘요
     const range = document.createRange();
     range.selectNodeContents(result.querySelector(".link"));
     getSelection().removeAllRanges(); getSelection().addRange(range);
+    copyBtn.textContent = "Selected — copy it";
   }
-  copyBtn.textContent = "Copied!";
-  setTimeout(() => { copyBtn.textContent = "Copy link"; }, 1600);
+  setTimeout(() => { copyBtn.textContent = "Copy link"; }, 2000);
+  track("Card Link Copied", { work_no: wi + 1 });
 });
 
 // 휴대폰 공유 창 (카톡·인스타 DM 등) — 지원하는 브라우저에서만 버튼이 보여요
@@ -65,6 +68,7 @@ const shareBtn = result.querySelector(".share");
 if (navigator.share) {
   shareBtn.hidden = false;
   shareBtn.addEventListener("click", () => {
+    track("Card Shared", { work_no: wi + 1 });
     navigator.share({ title: "A card for you", text: `To. ${values().to} — a Christmas card is waiting for you.`, url: cardUrl }).catch(() => {});
   });
 }

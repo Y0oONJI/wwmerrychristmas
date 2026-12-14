@@ -1,9 +1,10 @@
 /* ── 받은 카드 페이지(card.html) 전용 스타일 ── */
 
-body { background: var(--bg); }  /* 흰 바탕 */
+body { background: var(--bg); display: flex; flex-direction: column; min-height: 100vh; }  /* 흰 바탕 — 내용이 짧아도 푸터는 화면 맨 아래에 */
+.site-footer { margin-top: 0; }
 
 .card-page {
-  min-height: calc(100vh - var(--header-h));
+  flex: 1;                                  /* 남는 높이를 채워서 푸터를 아래로 */
   display: flex; flex-direction: column; align-items: center;
   padding: var(--sp-8) var(--gutter) var(--sp-9);
 }
@@ -36,6 +37,10 @@ body { background: var(--bg); }  /* 흰 바탕 */
 .letter .to { margin-top: var(--sp-6); font-weight: 600; }
 .letter .msg { margin-top: var(--sp-2); white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
 .letter .from { margin-top: var(--sp-5); text-align: right; font-weight: 600; }
+
+/* 카드를 못 읽을 때 안내 */
+.card-broken { font-family: var(--font-title); text-align: center; color: var(--sub); word-break: keep-all; }
+.card-broken .t { margin-bottom: var(--sp-2); font-weight: 600; color: var(--text); }
 
 /* 편지 아래 버튼 */
 .after { display: flex; gap: var(--sp-6); margin-top: var(--sp-6); font-size: var(--fs-2); }

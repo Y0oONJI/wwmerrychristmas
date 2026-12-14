@@ -1,7 +1,8 @@
 /* ── 카드 쓰기 페이지(send.html) 전용 ── 바탕·편지 모양은 css/card.css 를 같이 써요 */
 
 .send-page {
-  min-height: calc(100vh - var(--header-h));
+  flex: 1;                                  /* 남는 높이를 채워서 푸터를 아래로 */
+  align-content: start;
   display: grid;
   grid-template-columns: minmax(280px, 420px) minmax(300px, 380px);
   justify-content: center;

@@ -137,7 +137,14 @@ function openShare(wi) {
     </div>`;
   document.body.appendChild(box);
   document.body.style.overflow = "hidden";
-  const close = () => { box.remove(); document.body.style.overflow = ""; };
+  track("Share Opened", { work_no: wi + 1 });
+  let imageUrl = null; // 만든 이미지 — 닫을 때 메모리에서 지워요
+  const onKey = e => { if (e.key === "Escape") close(); };
+  const close = () => {
+    box.remove(); document.body.style.overflow = "";
+    removeEventListener("keydown", onKey);              // 어떤 방법으로 닫든 Esc 감지도 같이 끝내요
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
+  };
   box.querySelector(".share-close").addEventListener("click", close);
 
   // 이 작품 페이지 링크 복사 — 인스타 링크 스티커에 붙여넣을 용도
@@ -147,22 +154,28 @@ function openShare(wi) {
     try { await navigator.clipboard.writeText(link); copyBtn.textContent = "Copied!"; }
     catch { prompt("링크를 복사해 주세요", link); } // 복사가 막힌 브라우저: 직접 복사할 수 있게 보여줘요
     setTimeout(() => { copyBtn.textContent = "Copy link"; }, 1600);
+    track("Work Link Copied", { work_no: wi + 1 });
   });
   box.addEventListener("click", e => { if (e.target === box) close(); });
-  addEventListener("keydown", function esc(e) { if (e.key === "Escape") { close(); removeEventListener("keydown", esc); } });
+  addEventListener("keydown", onKey);
 
   drawShareImage(wi).then(cv => new Promise(ok => cv.toBlob(ok, "image/png"))).then(blob => {
     if (!blob) throw new Error("no image");
-    const url = URL.createObjectURL(blob);
+    if (!box.isConnected) return;                       // 이미지가 다 만들어지기 전에 닫았으면 그만
+    const url = imageUrl = URL.createObjectURL(blob);
     const preview = box.querySelector(".share-preview");
     preview.innerHTML = `<img src="${url}" alt="Share image">`;
     const save = box.querySelector(".share-save");
     save.href = url; save.hidden = false;
+    save.addEventListener("click", () => track("Share Image Saved", { work_no: wi + 1 }));
     const file = new File([blob], save.getAttribute("download"), { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       const go = box.querySelector(".share-go");
       go.hidden = false;
-      go.addEventListener("click", () => navigator.share({ files: [file] }).catch(() => {}));
+      go.addEventListener("click", () => {
+        track("Share Image Shared", { work_no: wi + 1 });
+        navigator.share({ files: [file] }).catch(() => {});
+      });
     }
   }).catch(() => {
     // 컴퓨터에서 파일을 바로 열었을 때(file://)는 브라우저가 이미지 만들기를 막을 수 있어요 — 배포한 사이트에서는 돼요
