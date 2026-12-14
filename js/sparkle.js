@@ -89,10 +89,17 @@ const SPARKLE = {
     start();
   });
 
-  function loop(t) {
+  function loop() {
+    // 시간은 여기서 직접 재요 — 화면 그리는 시각(rAF)이 누른 시각보다 살짝 이를 때가 있어서,
+    // 그걸 쓰면 나이가 음수가 되고 동그라미 크기가 음수가 돼서 오류로 애니메이션이 멈췄어요
+    const t = performance.now();
+    try { draw(t); } catch (err) { dust.length = rings.length = 0; ctx.clearRect(0, 0, innerWidth, innerHeight); } // 혹시 오류가 나도 멈추지 않게
+    if (dust.length || rings.length) requestAnimationFrame(loop); else running = false; // 다 사라지면 쉬어요
+  }
+  function draw(t) {
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     for (let i = dust.length - 1; i >= 0; i--) {
-      const d = dust[i], age = (t - d.born) / d.life;
+      const d = dust[i], age = Math.max(0, (t - d.born) / d.life);
       if (age >= 1) { dust.splice(i, 1); continue; }
       d.vx *= d.drag; d.vy = d.vy * d.drag + d.gravity;
       d.x += d.vx; d.y += d.vy;
@@ -102,7 +109,7 @@ const SPARKLE = {
       ctx.fillRect(Math.round(d.x - sz / 2), Math.round(d.y - sz / 2), Math.max(1, Math.round(sz)), Math.max(1, Math.round(sz)));
     }
     for (let i = rings.length - 1; i >= 0; i--) {
-      const r = rings[i], age = (t - r.born) / 400;  // 0.4초 동안 퍼져요
+      const r = rings[i], age = Math.max(0, (t - r.born) / 400);  // 0.4초 동안 퍼져요
       if (age >= 1) { rings.splice(i, 1); continue; }
       const ease = 1 - (1 - age) ** 3;
       ctx.globalAlpha = 1 - age;
@@ -111,6 +118,5 @@ const SPARKLE = {
       ctx.beginPath(); ctx.arc(r.x, r.y, B.ring * ease, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    if (dust.length || rings.length) requestAnimationFrame(loop); else running = false; // 다 사라지면 쉬어요
   }
 })();
