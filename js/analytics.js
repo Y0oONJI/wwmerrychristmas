@@ -6,7 +6,7 @@
 //  - 카드에 쓴 글·이름은 절대 안 보내요: 주소의 ?d=...(카드 내용), ?to=...(답장할 사람 이름) 부분은 지우고 보내요
 //  - 클릭한 글자·입력한 글자를 자동으로 모으는 기능은 꺼요 (편지 내용이 섞일 수 있어서)
 //  - 내 컴퓨터에서 작업할 때는 기록하지 않아요 (통계가 섞이지 않게)
-const AMPLITUDE_KEY = "";
+const AMPLITUDE_KEY = "8748d3ed2b13d765457b2577805ba2c5";
 const AMPLITUDE_SDK = "https://cdn.amplitude.com/libs/analytics-browser-2.55.0-min.js.gz";
 
 // 버튼 기록 — 다른 파일에서 track("Card Made", { work_no: 3 }) 처럼 불러요.
