@@ -44,19 +44,23 @@ let trackReady = false;
   sdk.onload = () => {
     const amp = window.amplitude;
     if (!amp) return;
-    amp.add({
-      name: "strip-card-content",
-      type: "enrichment",
+    // 지우개 — 앰플리튜드 기능들이 붙인 주소에서 카드 내용·이름을 지워요.
+    // 지우개는 등록한 순서대로 돌아서, 준비 전(가장 먼저)과 준비 후(가장 나중) 두 번 걸어요.
+    // 그래야 어떤 기능이 언제 주소를 붙이든 보내기 직전에 한 번 더 지워져요.
+    const eraser = name => ({
+      name, type: "enrichment",
       execute: async event => {
         scrub(event.event_properties);
         scrub(event.user_properties);
         return event;
       },
     });
-    amp.init(AMPLITUDE_KEY, {
+    amp.add(eraser("strip-card-content-first"));
+    const started = amp.init(AMPLITUDE_KEY, {
       fetchRemoteConfig: false,      // 앰플리튜드 화면에서 설정을 바꿔도 여기 설정대로만 동작하게
       autocapture: {
         pageViews: true,             // 어떤 페이지를 봤는지
+        pageUrlEnrichment: false,    // 모든 기록에 전체 주소 붙이기 — 꺼요 (카드 페이지 주소에 카드 내용이 들어 있어서)
         sessions: true,              // 방문 시작·끝
         attribution: true,           // 어디서 들어왔는지 (인스타, 카톡 등)
         formInteractions: false,     // 입력칸 기록 — 꺼요 (편지 쓰는 칸)
@@ -67,6 +71,7 @@ let trackReady = false;
         networkTracking: false,
       },
     });
+    started.promise.then(() => amp.add(eraser("strip-card-content-last")));
     trackReady = true;
     trackQueue.splice(0).forEach(([name, props]) => amp.track(name, props)); // 모아둔 것 보내기
   };

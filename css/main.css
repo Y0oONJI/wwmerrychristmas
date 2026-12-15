@@ -107,7 +107,12 @@
 }
 .santa-msg .box { background: var(--text); padding: 5px var(--sp-2); } /* 둘째 줄: 검정 네모 */
 @media (max-width: 600px) {
-  .santa-count { width: 140px; }
+  /* 휴대폰: 아래쪽은 트리 장식을 가려서, 트리 꼭대기 옆 빈 곳(왼쪽 위)으로 올려요 */
+  .santa-count {
+    width: 140px;
+    top: calc(var(--header-h) + 64px);      /* 헤더 아래에서 얼마나 내려올지 — 문구가 손 위에 뜨니까 그만큼 띄워요 */
+    transform: translate(-8%, 0);
+  }
   .santa-msg { font-size: var(--fs-2); }
 }
 .santa-count.on { opacity: 1; }
