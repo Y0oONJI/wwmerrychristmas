@@ -1,5 +1,5 @@
 // ── 인스타 공유 이미지 ── 상세 페이지의 Share 버튼
-// 누르면 인스타 스토리 크기(1080×1920) 이미지를 씰 디자인으로 그려서 보여줘요.
+// 누르면 인스타 스토리 크기(1080×1920) 이미지를 우표 디자인으로 그려서 보여줘요.
 // 휴대폰은 공유 창(인스타 스토리·카톡 등)으로 바로 보낼 수 있고, 이미지를 저장할 수도 있어요.
 // data/works.js, js/ornament.js, js/letter.js 다음에 불러와요.
 
@@ -64,8 +64,8 @@ async function drawShareImage(wi) {
 
   // 글꼴이 다 불러와진 뒤에 그려요 (안 그러면 기본 글꼴로 찍혀요)
   await Promise.all([
-    document.fonts.load(`500 30px ${MONO}`), document.fonts.load(`400 26px ${MONO}`),
-    document.fonts.load(`600 56px ${SANS}`, work.title), document.fonts.load(`400 32px ${SANS}`, work.artist),
+    document.fonts.load(`500 30px ${MONO}`), document.fonts.load(`400 26px ${MONO}`), document.fonts.load(`400 40px ${MONO}`),
+    document.fonts.load(`600 46px ${SANS}`, work.title), document.fonts.load(`400 30px ${SANS}`, work.artist),
   ]).catch(() => {});
   const img = work.images[0] ? await loadImage(work.images[0]).catch(() => null) : null;
 
@@ -76,44 +76,54 @@ async function drawShareImage(wi) {
   ctx.font = `500 30px ${MONO}`; spacing("-0.6px");
   ctx.fillText(SHARE.site.toUpperCase(), W / 2, 250); // 인스타 스토리 위쪽 프로필 영역을 피해서
 
-  // 가운데: 씰 — 작품 원래 비율 그대로, 가장자리 물결 + 레이스 점
-  const pad = 40, r = 13, maxIW = 600, maxIH = 860;
+  // 가운데: 우표 — 화면 편지의 우표(css/card.css .stamp)와 같은 모양
+  // 가장자리 구멍 + 회색 바탕 + 아주 연한 테두리, 안에 작품 사진 → 아래 제목 · 작가, 오른쪽 아래 번호
+  const ST = { bg: "#f3f5f7", stroke: "#e5e8ec", num: "#b4b4b4", pad: 60, padB: 52, r: 10, s: 32, maxIW: 620, maxIH: 840 };
   const ratio = img ? img.naturalWidth / img.naturalHeight : 4 / 5;
-  let iw = maxIW, ih = iw / ratio;
-  if (ih > maxIH) { ih = maxIH; iw = ih * ratio; }
-  const sw = iw + pad * 2, sh = ih + pad * 2;
-  // 씰 + 글(번호·제목·작가)을 한 덩어리로 보고 화면 가운데에 놓아요 (가로 작품이어도 위아래가 비지 않게)
-  ctx.font = `600 56px ${SANS}`;
-  const titleLines = wrapText(ctx, work.title, 860).slice(0, 2);
-  const textH = 40 + titleLines.length * 76 + 58;
-  const sx = (W - sw) / 2, sy = Math.max(330, (H - (sh + textH)) / 2 - 20);
-  ctx.save();
-  ctx.translate(sx, sy);
-  const edge = new Path2D(scallopPath(sw, sh, r));
-  ctx.fillStyle = C.bg; ctx.fill(edge);
-  ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.stroke(edge);
-  ctx.fillStyle = C.line;
-  const d = 18, ring = (x1, y1, x2, y2) => {
-    const n = Math.round(Math.hypot(x2 - x1, y2 - y1) / 18);
-    for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n, 2.6, 0, Math.PI * 2); ctx.fill(); }
+  let iw = ST.maxIW, ih = iw / ratio;
+  if (ih > ST.maxIH) { ih = ST.maxIH; iw = ih * ratio; }
+  iw = Math.max(iw, 440); // 아주 긴 세로 작품이어도 글이 들어갈 폭은 남겨요
+  const num = String(wi + 1).padStart(2, "0");
+  ctx.font = `400 40px ${MONO}`; const numW = ctx.measureText(num).width;
+  ctx.font = `600 46px ${SANS}`;
+  const titleLines = wrapText(ctx, work.title, iw - numW - 24).slice(0, 2);
+  const capH = 36 + titleLines.length * 60 + 46; // 사진과 글 사이 + 제목 줄들 + 작가
+  const sw = iw + ST.pad * 2, sh = ST.pad + ih + capH + ST.padB;
+  const sx = (W - sw) / 2, sy = Math.max(330, (H - sh) / 2);
+
+  // 우표 모양(구멍 뚫린 판)을 따로 그려 두고: 테두리색으로 상하좌우 2px씩 찍은 뒤 → 바탕색으로 덮어요
+  const shape = color => {
+    const c = document.createElement("canvas"); c.width = sw; c.height = sh;
+    const g = c.getContext("2d");
+    g.fillStyle = color; g.fillRect(0, 0, sw, sh);
+    g.globalCompositeOperation = "destination-out";
+    const holes = (len, at) => { const n = Math.max(1, Math.round(len / ST.s)); for (let i = 0; i <= n; i++) at(len * i / n); };
+    const hole = (x, y) => { g.beginPath(); g.arc(x, y, ST.r, 0, Math.PI * 2); g.fill(); };
+    holes(sw, x => { hole(x, 0); hole(x, sh); });
+    holes(sh, y => { hole(0, y); hole(sw, y); });
+    return c;
   };
-  ring(d, d, sw - d, d); ring(sw - d, d, sw - d, sh - d); ring(sw - d, sh - d, d, sh - d); ring(d, sh - d, d, d);
-  if (img) ctx.drawImage(img, pad, pad, iw, ih);
-  else { ctx.fillStyle = "#f2f2f2"; ctx.fillRect(pad, pad, iw, ih); }
-  ctx.restore();
-  drawOrnament(ctx, wi, sx + sw - 6, sy + 6, 60); // 씰 모서리에 트리 장식
+  const edge = shape(ST.stroke), body = shape(ST.bg);
+  for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) ctx.drawImage(edge, sx + dx, sy + dy);
+  ctx.drawImage(body, sx, sy);
+  const ix = sx + ST.pad, iy = sy + ST.pad;
+  if (img) ctx.drawImage(img, ix, iy, iw, ih);
+  else { ctx.fillStyle = "#f7f7f5"; ctx.fillRect(ix, iy, iw, ih); }
+  drawOrnament(ctx, wi, sx + sw - 10, sy + 10, 60); // 우표 모서리에 트리 장식
 
-  // 씰 아래: 제목 · 작가
-  let y = sy + sh + 40;
-  ctx.fillStyle = C.text; ctx.font = `600 56px ${SANS}`; spacing("-0.5px");
-  for (const line of titleLines) { y += 76; ctx.fillText(line, W / 2, y); }
-  ctx.fillStyle = C.sub; ctx.font = `400 32px ${SANS}`; spacing("0px");
-  ctx.fillText(work.artist, W / 2, y + 58);
+  // 우표 안 아래쪽: 왼쪽 제목 · 작가, 오른쪽 아래 번호
+  let y = iy + ih + 36;
+  ctx.textAlign = "left";
+  ctx.fillStyle = C.text; ctx.font = `600 46px ${SANS}`; spacing("-0.5px");
+  for (const line of titleLines) { y += 52; ctx.fillText(line, ix, y); y += 8; }
+  ctx.fillStyle = C.sub; ctx.font = `400 30px ${SANS}`; spacing("0px");
+  ctx.fillText(work.artist, ix, y + 38);
+  ctx.textAlign = "right"; ctx.fillStyle = ST.num; ctx.font = `400 40px ${MONO}`; spacing("-0.5px");
+  ctx.fillText(num, ix + iw, y + 38);
 
-  // 맨 아래: X-MAS 2026 · 작품 번호
+  // 맨 아래: X-MAS 2026
   ctx.font = `400 26px ${MONO}`; spacing("-0.5px"); ctx.fillStyle = C.sub;
-  ctx.textAlign = "left"; ctx.fillText(SEAL_LABEL, 72, H - 240); // 아래쪽 답장 입력창 영역을 피해서
-  ctx.textAlign = "right"; ctx.fillText(`No. ${String(wi + 1).padStart(2, "0")}`, W - 72, H - 240); // 오른쪽 아래: 작품 번호
+  ctx.textAlign = "center"; ctx.fillText(SEAL_LABEL, W / 2, H - 240); // 아래쪽 답장 입력창 영역을 피해서
 
   return cv;
 }

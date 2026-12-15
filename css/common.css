@@ -94,16 +94,19 @@ body { background: transparent; color: var(--text); font-family: var(--font); le
   right: var(--gutter); bottom: var(--gutter);
   width: 44px; height: 44px;
   display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--text); border-radius: 50%;
-  background: var(--bg); color: var(--text);
-  font-size: var(--fs-3);
+  border: 1px solid var(--line); border-radius: 50%;    /* 흰 바탕에서도 보이게 연한 선만 */
+  background: rgba(255, 255, 255, 0.5);                 /* 헤더와 같은 반투명 유리 */
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #8a8a8a;                                       /* 꺾쇠 색 — 회색으로 은은하게 */
+  font-size: var(--fs-4);                               /* 꺾쇠 크기 — 글자 크기를 따라가요 */
   cursor: pointer;
   opacity: 0; visibility: hidden; transform: translateY(8px);
   transition: opacity 0.25s, visibility 0.25s, transform 0.25s, background 0.15s, color 0.15s;
 }
-.to-top .chev { margin: 0; transform: translateY(0.12em) rotate(-45deg); }
+.to-top .chev { width: 0.45em; height: 0.45em; border-width: 1.5px; margin: 0; transform: translateY(0.1em) rotate(-45deg); } /* 헤더 글자처럼 굵게 */
 .to-top.on { opacity: 1; visibility: visible; transform: none; }
-@media (hover: hover) { .to-top:hover { background: var(--text); color: var(--bg); } }
+@media (hover: hover) { .to-top:hover { color: var(--text); border-color: var(--sub); } } /* 올리면 꺾쇠·테두리만 살짝 진하게 */
 
 /* 헤더에 가려지지 않게 Work로 이동할 때 헤더 높이만큼 띄워요 */
 #work { scroll-margin-top: var(--header-h); }

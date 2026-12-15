@@ -22,25 +22,22 @@ function decodeCard(str) {
 // 작품 번호(1부터) → 0부터 세는 순서 (이상한 번호면 1번으로)
 const workIndex = n => Math.min(Math.max(1, parseInt(n, 10) || 1), works.length) - 1;
 
-// 씰 가장자리 물결 — 네 변을 따라 반원, 변 길이에 맞춰 물결 수를 정해요
-function scallopPath(w, h, r) {
-  const side = (len, dx, dy) => {
-    const n = Math.max(2, Math.round(len / (r * 2))), step = len / n, rr = step / 2;
-    return Array.from({ length: n }, () => `a${rr} ${rr} 0 0 1 ${dx * step} ${dy * step}`).join(" ");
-  };
-  return `M0 0 ${side(w, 1, 0)} ${side(h, 0, 1)} ${side(w, -1, 0)} ${side(h, 0, -1)} Z`;
-}
-
-// 편지 한 장 만들기 — 작품 wi 의 씰 + 받는 사람 / 메시지 / 보내는 사람 칸
+// 편지 한 장 만들기 — 작품 wi 의 우표 + 받는 사람 / 메시지 / 보내는 사람 칸
 // 돌려주는 것: { el: 편지, fill({to, m, from}): 글 채우기, ornament: 장식 }
 function buildLetter(wi) {
   const work = works[wi];
   const el = document.createElement("article");
   el.className = "letter";
+  // 우표: 가장자리 구멍 + 미색 회색 바탕 안에 작품 사진 → 제목 · 작가 + 오른쪽 아래 번호 (모양은 css/card.css 의 .stamp-body)
   el.innerHTML = `
-    <div class="letter-top"><span></span><span>No. ${String(wi + 1).padStart(2, "0")}</span></div>
-    <figure class="stamp"><span class="stamp-ornament"></span></figure>
-    <figcaption class="stamp-caption"><span class="t"></span><span class="a"></span></figcaption>
+    <div class="letter-top"><span></span></div>
+    <figure class="stamp">
+      <div class="stamp-edge"><div class="stamp-body">
+        <div class="stamp-img"></div>
+        <figcaption class="stamp-caption"><span class="t"></span><span class="a"></span><span class="n"></span></figcaption>
+      </div></div>
+      <span class="stamp-ornament"></span>
+    </figure>
     <p class="to"></p>
     <p class="msg"></p>
     <p class="from"></p>`;
@@ -49,37 +46,17 @@ function buildLetter(wi) {
   $(".letter-top span").textContent = SEAL_LABEL;
   $(".stamp-caption .t").textContent = work.title;
   $(".stamp-caption .a").textContent = work.artist;
+  $(".stamp-caption .n").textContent = String(wi + 1).padStart(2, "0");
   const ornament = makeOrnamentShape(wi); // 트리에 달린 것과 같은 장식
   $(".stamp-ornament").appendChild(ornament);
 
-  // 씰: 작품 이미지를 원래 비율 그대로, 가장자리는 물결 + 안쪽에 레이스 구멍 같은 점
-  const drawStamp = (imgW, imgH) => {
-    const W = 200, pad = 16, iw = W - pad * 2, ih = Math.round(iw * imgH / imgW), H = ih + pad * 2, r = 5, d = 7;
-    const dots = [];
-    const ring = (x1, y1, x2, y2) => {
-      const n = Math.round(Math.hypot(x2 - x1, y2 - y1) / 7);
-      for (let i = 0; i < n; i++) dots.push(`<circle cx="${(x1 + (x2 - x1) * i / n).toFixed(1)}" cy="${(y1 + (y2 - y1) * i / n).toFixed(1)}" r="1.1"/>`);
-    };
-    ring(d, d, W - d, d); ring(W - d, d, W - d, H - d); ring(W - d, H - d, d, H - d); ring(d, H - d, d, d);
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", `${-r} ${-r} ${W + r * 2} ${H + r * 2}`);
-    svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", work.title);
-    svg.innerHTML = `<path d="${scallopPath(W, H, r)}" class="paper"/><g class="lace">${dots.join("")}</g>`;
-    if (work.images[0]) {
-      const im = document.createElementNS("http://www.w3.org/2000/svg", "image");
-      im.setAttribute("href", work.images[0]);
-      Object.entries({ x: pad, y: pad, width: iw, height: ih }).forEach(([k, v]) => im.setAttribute(k, v));
-      svg.appendChild(im);
-    }
-    $(".stamp").prepend(svg);
-  };
+  // 작품 사진은 원래 비율 그대로 (없으면 빈 칸)
   if (work.images[0]) {
     const img = new Image();
-    img.onload = () => drawStamp(img.naturalWidth, img.naturalHeight);
-    img.onerror = () => drawStamp(4, 5);
     img.src = work.images[0];
-  } else drawStamp(4, 5);
+    img.alt = work.title;
+    $(".stamp-img").appendChild(img);
+  } else $(".stamp-img").classList.add("empty");
 
   const fill = ({ to, m, from }) => {
     $(".to").textContent = `To. ${to || "you"},`;
