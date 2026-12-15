@@ -3,11 +3,13 @@
   position: fixed; inset: 0; z-index: 50;
   display: flex; align-items: center; justify-content: center;
   padding: var(--sp-6) var(--gutter);
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--bg);           /* 완전히 가려요 — 반투명이면 뒤의 작품·고정 버튼이 비쳐서 깨져 보여요 */
+  overflow-y: auto;                /* 작은 화면에서 넘치면 스크롤 */
 }
-.share-inner { display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); max-height: 100%; }
+.share-inner { display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); margin: auto; } /* 화면 가운데, 넘치면 위에서부터 */
 .share-preview {
   height: min(64vh, 640px); aspect-ratio: 9 / 16;
+  max-width: 100%;
   display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--line);
   background: var(--bg);
@@ -24,3 +26,6 @@
 }
 .share-actions .share-go { background: var(--text); color: #fff; }
 .share-hint { max-width: 320px; font-family: var(--font-title); font-size: var(--fs-1); line-height: 1.6; color: var(--sub); text-align: center; word-break: keep-all; }
+@media (max-width: 600px) {
+  .share-preview { height: min(58vh, 640px); }  /* 휴대폰: 버튼·안내까지 한 화면에 들어오게 */
+}

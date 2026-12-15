@@ -1,6 +1,6 @@
 // ── 공통 마우스 효과 ── 트리 모양 포인터 + 움직이면 작은 네모 가루가 꼬리처럼 따라와요 + 누르면 팡! 터져요
 // 페이지마다 </body> 바로 위에 <script src="js/sparkle.js"></script> 한 줄만 넣으면 돼요.
-// 포인터·꼬리는 마우스가 있는 기기에서만, 팡! 은 휴대폰에서 톡 눌러도 나와요.
+// 마우스가 있는 기기(컴퓨터)에서만 켜져요. 휴대폰에서는 느려지기만 해서 전부 꺼요.
 const SPARKLE = {
   colors: ["#8a8a8a", "#b4b4b4", "#d2d2d2"], // 가루 색 (지금은 흑백)
   amount: 3,      // 마우스가 움직일 때 한 번에 나오는 가루 수
@@ -23,6 +23,7 @@ const SPARKLE = {
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; // 움직임 줄이기 설정이면 효과 없이
   const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (!mouse) return; // 휴대폰·태블릿: 효과 없음
 
   // 트리 모양 포인터 — 왼쪽 위 뾰족한 끝이 클릭 지점
   if (mouse && SPARKLE.cursor) {
