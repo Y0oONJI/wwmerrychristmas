@@ -35,18 +35,22 @@
       <p class="work-artist"></p>
 
       <form id="cardForm" novalidate>
-        <label class="field">
-          <span>To.</span>
-          <input name="to" type="text" autocomplete="off" required placeholder="받는 사람 이름">
-        </label>
-        <label class="field">
-          <span>Message <em class="count"></em></span>
-          <textarea name="m" rows="6" required placeholder="따뜻한 한마디를 적어주세요"></textarea>
-        </label>
-        <label class="field">
-          <span>From.</span>
-          <input name="from" type="text" autocomplete="off" required placeholder="보내는 사람 이름">
-        </label>
+        <!-- 휴대폰에서는 이 .paper 가 편지 모양이 돼서, 편지에 바로 써요 (위에 우표가 붙어요 — css/send.css) -->
+        <div class="paper">
+          <div class="paper-head"></div>
+          <label class="field f-to">
+            <span>To.</span>
+            <input name="to" type="text" autocomplete="off" required placeholder="받는 사람 이름">
+          </label>
+          <label class="field f-msg">
+            <span><b>Message</b> <em class="count"></em></span>
+            <textarea name="m" rows="6" required placeholder="따뜻한 한마디를 적어주세요"></textarea>
+          </label>
+          <label class="field f-from">
+            <span>From.</span>
+            <input name="from" type="text" autocomplete="off" required placeholder="보내는 사람 이름">
+          </label>
+        </div>
         <button class="make" type="submit" disabled>Make a card</button>
       </form>
 

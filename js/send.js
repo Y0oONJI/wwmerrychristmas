@@ -8,6 +8,7 @@ const form = document.getElementById("cardForm");
 const result = document.querySelector(".result");
 const makeBtn = form.querySelector(".make");
 const count = form.querySelector(".count");
+const page = document.getElementById("sendPage");
 
 document.title = `Send “${works[wi].title}” — The Materiality of Christmas`;
 document.querySelector(".work-name").textContent = works[wi].title;
@@ -22,12 +23,25 @@ if (params.get("to")) form.to.value = params.get("to").slice(0, CARD_LIMIT.name)
 const letter = buildLetter(wi);
 document.querySelector(".preview").appendChild(letter.el);
 
+// 휴대폰: 편지에 바로 쓰는 화면 — 쓰는 칸 위에 같은 우표를 붙여요 (컴퓨터에서는 CSS로 숨겨져 있어요)
+const head = buildLetter(wi).el;
+document.querySelector(".paper-head").append(head.querySelector(".letter-top"), head.querySelector(".stamp"));
+const phone = matchMedia("(max-width: 800px)");
+// 휴대폰에서는 메시지 칸이 쓴 만큼 늘어나요 (스크롤 안 생기게)
+function autosize() {
+  if (!phone.matches) { form.m.style.height = ""; return; }
+  form.m.style.height = "0px"; // 한 번 줄였다가 글 높이만큼 다시 늘려요 (최소 높이는 CSS)
+  form.m.style.height = `${form.m.scrollHeight + form.m.offsetHeight - form.m.clientHeight}px`; // + 밑줄 두께
+}
+phone.addEventListener("change", autosize);
+
 const values = () => ({ to: form.to.value.trim(), m: form.m.value.trim(), from: form.from.value.trim() });
 function update() {
   const v = values();
   letter.fill(v);
   count.textContent = `${form.m.value.length} / ${CARD_LIMIT.message}`;
   makeBtn.disabled = !(v.to && v.m && v.from); // 세 칸 다 써야 만들 수 있어요
+  autosize();
 }
 form.addEventListener("input", update);
 update();
@@ -42,9 +56,10 @@ form.addEventListener("submit", e => {
   result.querySelector(".open").href = cardUrl;
   form.hidden = true;
   result.hidden = false;
+  page.classList.add("made"); // 휴대폰: 다 만들면 완성된 편지를 보여줘요
   track("Card Made", { work_no: wi + 1 });
 });
-result.querySelector(".edit").addEventListener("click", () => { result.hidden = true; form.hidden = false; });
+result.querySelector(".edit").addEventListener("click", () => { result.hidden = true; form.hidden = false; page.classList.remove("made"); autosize(); });
 
 // 링크 복사
 const copyBtn = result.querySelector(".copy");
