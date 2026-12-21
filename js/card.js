@@ -1,5 +1,7 @@
 // ── 받은 카드 페이지(card.html) ── 편지를 바로 보여줘요
-// 주소 card.html?d=... 의 d 안에 카드 내용이 들어 있어요 (만드는 법은 js/letter.js 의 encodeCard).
+// 주소 card.html#d=... 의 d 안에 카드 내용이 들어 있어요 (만드는 법은 js/letter.js 의 encodeCard).
+// # 뒤는 서버로 안 보내져서, 편지 내용이 우리 서버·카톡 미리보기 서버 어디에도 안 남아요.
+// 예전에 만든 card.html?d=... 링크도 그대로 열려요 (열면 주소를 # 방식으로 바꿔 둬요).
 // 지금은 서버 없이 링크 안에 메시지를 넣는 방식 — 나중에 서버를 붙이면 짧은 링크로 바뀌어도 화면은 그대로예요.
 
 // 🧪 내 컴퓨터에서 링크 없이 열었을 때만 보여줄 예시 카드 (디자인 확인용 — 실제 사이트에서는 안 나와요)
@@ -11,11 +13,18 @@ const isLocal = location.protocol === "file:" ||
   /^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname);
 
 const page = document.getElementById("cardPage");
-const d = new URLSearchParams(location.search).get("d");
+const oldD = new URLSearchParams(location.search).get("d"); // 예전 방식 링크
+const d = new URLSearchParams(location.hash.slice(1)).get("d") || oldD;
+if (oldD) history.replaceState(null, "", `${location.pathname}#d=${oldD}`); // 주소창·방문 기록에서 ? 부분 정리
 const decoded = d ? decodeCard(d) : null;
 // 제대로 된 카드인지 확인 — 링크가 잘리거나 일부만 복사되면 내용을 못 읽어요
 const isCard = c => c && typeof c === "object" && typeof c.m === "string";
-const card = isCard(decoded) ? decoded : (!d && isLocal ? DEMO_CARD : null);
+// 링크는 누구나 손으로 고칠 수 있어서, 받은 글은 글자로만 · 정해진 길이까지만 써요
+const clean = (v, max) => (typeof v === "string" ? v : "").slice(0, max);
+const card = isCard(decoded)
+  ? { w: decoded.w, to: clean(decoded.to, CARD_LIMIT.name), from: clean(decoded.from, CARD_LIMIT.name), m: clean(decoded.m, CARD_LIMIT.message),
+      t: isISODate(decoded.t) ? decoded.t : "" } // 쓴 날짜 — 날짜 모양일 때만
+  : (!d && isLocal ? DEMO_CARD : null);
 
 if (card) showCard(card);
 else showBroken();

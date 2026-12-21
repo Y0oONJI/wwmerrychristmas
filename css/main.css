@@ -9,6 +9,7 @@
   overflow: hidden;
   height: calc(100vh - var(--header-h));  /* 헤더 빼고 한 화면 */
   height: calc(100svh - var(--header-h)); /* 휴대폰은 주소창을 뺀 실제 보이는 화면 기준 (지원하는 브라우저만) */
+  height: calc(var(--vh-lock, 100svh) - var(--header-h)); /* 처음 열 때 높이로 고정 — 스크롤해도 안 움찔거리게 (js/main.js) */
 }
 
 /* 표지 맨 뒤 배경 사진 (트리) — 유리 글자 뒤에 깔려서 글자 속으로 흐리게 비쳐요. 사진의 흰 부분은 투명하게 만들어 둬서 배경에 녹아들어요 */
@@ -74,7 +75,7 @@
   position: absolute; z-index: 5;
   left: 0;
   --lift: 64px;                             /* 첫 화면 맨 아래에서 얼마나 올릴지 — 숫자가 클수록 위로 */
-  top: calc(100vh - var(--lift)); top: calc(100svh - var(--lift));
+  top: calc(100vh - var(--lift)); top: calc(100svh - var(--lift)); top: calc(var(--vh-lock, 100svh) - var(--lift));
   transform: translate(-8%, -100%);        /* 왼쪽 잘린 소매는 화면 밖으로 밀어서 팔·손만 보이게 + 사진 아래쪽 끝을 맞춰요 */
   width: 180px;                             /* 손 크기 — 문구 위치도 이 크기를 따라가요 */
   opacity: 0;
@@ -186,3 +187,25 @@
 /* 화면이 좁으면 한 줄에 4개 → 3개 → 2개 */
 @media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 600px)  { .grid { grid-template-columns: repeat(2, 1fr); column-gap: var(--sp-4); row-gap: var(--sp-7); padding-top: var(--sp-8); } }
+
+/* ── 맨 아래: 참여자 이름 (크레딧) ── 맡은 일(작은 대문자 + 밑줄) 아래에 이름들 (js/credits.js) */
+.credits {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);  /* 한 줄에 4칸 — 작품 목록과 같은 칸 */
+  column-gap: var(--sp-7);
+  row-gap: var(--sp-8);
+  align-items: start;
+  margin-top: var(--sp-10);
+}
+.credit h2 {
+  font-family: var(--font); font-size: var(--fs-1); font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.14em;  /* 글자 사이를 넓게 */
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--text);
+}
+.credit ul { list-style: none; margin-top: var(--sp-4); }
+.credit li { font-family: var(--font-title); font-size: var(--fs-3); line-height: 1.9; word-break: keep-all; }
+.credit.wide { grid-column: 1 / -1; }   /* 이름이 많은 칸은 한 줄 통째로 */
+.credit.wide ul { columns: 4; column-gap: var(--sp-7); }
+@media (max-width: 1100px) { .credits { grid-template-columns: repeat(3, 1fr); } .credit.wide ul { columns: 3; } }
+@media (max-width: 600px)  { .credits { grid-template-columns: repeat(2, 1fr); column-gap: var(--sp-4); row-gap: var(--sp-7); } .credit.wide ul { columns: 2; column-gap: var(--sp-4); } }

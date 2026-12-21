@@ -3,7 +3,7 @@
 // (API 키는 원래 웹페이지에 들어가는 공개용 키라서 코드에 적어도 괜찮아요. Secret Key 는 절대 넣지 마세요)
 //
 // 지키는 것
-//  - 카드에 쓴 글·이름은 절대 안 보내요: 주소의 ?d=...(카드 내용), ?to=...(답장할 사람 이름) 부분은 지우고 보내요
+//  - 카드에 쓴 글·이름은 절대 안 보내요: 주소의 #d=... / ?d=...(카드 내용), ?to=...(답장할 사람 이름) 부분은 지우고 보내요
 //  - 클릭한 글자·입력한 글자를 자동으로 모으는 기능은 꺼요 (편지 내용이 섞일 수 있어서)
 //  - 내 컴퓨터에서 작업할 때는 기록하지 않아요 (통계가 섞이지 않게)
 const AMPLITUDE_KEY = "8748d3ed2b13d765457b2577805ba2c5";
@@ -25,14 +25,16 @@ let trackReady = false;
     /^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname);
   if (isLocal) return;
 
-  // 주소 속 ?d=...(카드 내용), ?to=...(이름) 지우기 — 다른 값(?w=3 같은)은 그대로 둬요
-  const stripCard = s => s.replace(/\?[^#]*/, q => {
-    const kept = q.slice(1).split("&").filter(p => !/^(d|to)=/.test(p));
-    return kept.length ? "?" + kept.join("&") : "";
-  });
+  // 주소 속 #d=... / ?d=...(카드 내용), ?to=...(이름) 지우기 — 다른 값(?w=3 같은)은 그대로 둬요
+  const stripCard = s => s
+    .replace(/#.*$/, h => (/[#&]d=/.test(h) ? "" : h)) // # 뒤에 카드 내용이 있으면 # 뒤를 통째로
+    .replace(/\?[^#]*/, q => {
+      const kept = q.slice(1).split("&").filter(p => !/^(d|to)=/.test(p));
+      return kept.length ? "?" + kept.join("&") : "";
+    });
   // 이벤트 안의 모든 글자를 훑어서 지워요 (페이지 주소, 이전 페이지 주소, 유입 경로 등 어디에 있든)
   const scrub = v => {
-    if (typeof v === "string") return /[?&](d|to)=/.test(v) ? stripCard(v) : v;
+    if (typeof v === "string") return /[?&#](d|to)=/.test(v) ? stripCard(v) : v;
     if (Array.isArray(v)) return v.map(scrub);
     if (v && typeof v === "object") { for (const k in v) v[k] = scrub(v[k]); }
     return v;

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin"> <!-- 다른 사이트(폰트·통계)에는 주소 전체 말고 사이트 이름만 — 카드 주소에 편지 내용이 들어 있어서 -->
   <title>The Materiality of Christmas</title>
   <!-- 링크 미리보기 (카톡·인스타 등에 링크 붙이면 뜨는 그림과 글) — 그림은 assets/og.jpg (1200×630) -->
   <meta name="description" content="작품을 고르고, 마음을 담은 크리스마스 카드를 보내보세요.">
@@ -39,6 +40,9 @@
 
   <main class="grid" id="work"></main>
 
+  <!-- 참여자 이름 — 이름은 data/credits.js 에서 고쳐요 (js/credits.js) -->
+  <footer class="credits" id="credits" aria-label="Credits"></footer>
+
   </div>
 
   <div class="santa-count" id="santaCount"> <!-- 화면 왼쪽 끝에서 나온 산타 손 위에 "N명의 산타가 다녀갔어요!" (js/santa.js) -->
@@ -50,6 +54,8 @@
   <script src="data/works.js"></script>
   <script src="js/ornament.js"></script>
   <script src="js/main.js"></script>
+  <script src="data/credits.js"></script>
+  <script src="js/credits.js"></script>
   <script src="js/footer.js"></script>
   <script src="js/sparkle.js"></script>
 

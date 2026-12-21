@@ -45,7 +45,7 @@
   text-decoration: none;
 }
 .make { margin-top: var(--sp-2); align-self: flex-start; }
-.make:disabled { background: transparent; color: var(--sub); border-color: var(--line); cursor: default; }
+.make:disabled { background: var(--bg); color: var(--sub); border-color: var(--line); cursor: default; }
 
 /* 만든 뒤 */
 .result { margin-top: var(--sp-6); }
@@ -54,11 +54,12 @@
   margin-top: var(--sp-4); padding: var(--sp-3);
   font-size: var(--fs-1); line-height: 1.5; color: var(--sub);
   border: 1px solid var(--line);
+  background: var(--bg);                         /* 뒤 트리 배경 위에서도 읽히게 */
   word-break: break-all;
   max-height: 4.6em; overflow: hidden;           /* 링크가 길어서 세 줄까지만 */
 }
 .result .actions { margin-top: var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.result .open, .result .share { background: transparent; color: var(--text); }
+.result .open, .result .share { background: var(--bg); color: var(--text); } /* 흰 바탕 — 뒤 트리 배경에 글자가 묻히지 않게 */
 .result .edit { margin-top: var(--sp-5); padding: 0; border: 0; background: none; color: var(--sub); font-size: var(--fs-1); }
 
 /* 미리보기 편지는 화면을 따라와요 */
@@ -105,3 +106,4 @@
 
   .make { align-self: stretch; padding: var(--sp-4); } /* 엄지로 누르기 쉽게 넓게 */
 }
+

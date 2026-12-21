@@ -24,10 +24,13 @@ document.currentScript.insertAdjacentHTML("afterend", `
   const ctx = cv.getContext("2d");
   let cols = 0, rows = 0, phase, rate, img, buf, lastW = 0;
 
+  // 휴대폰은 주소창이 숨으면 화면이 길어져요 → 처음부터 화면 최대 높이만큼 만들어 둬서, 스크롤 중에 점을 새로 깔지 않게 (안 그러면 점이 번쩍 바뀌어요)
+  const touchOnly = matchMedia("(hover: none)").matches;
   function resize() {
-    cv.width = innerWidth; cv.height = innerHeight;
+    const h = touchOnly ? Math.max(innerHeight, screen.height || 0) : innerHeight;
+    cv.width = innerWidth; cv.height = h;
     cols = Math.ceil(innerWidth / BG.gap);
-    rows = Math.ceil(innerHeight / BG.gap);
+    rows = Math.ceil(h / BG.gap);
     // 점마다 반짝이는 박자·시작점을 다르게 → 제각각 자글자글
     phase = new Float32Array(cols * rows).map(() => Math.random() * Math.PI * 2);
     rate = new Float32Array(cols * rows).map(() => 0.5 + Math.random());

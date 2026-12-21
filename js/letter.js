@@ -1,11 +1,27 @@
 // ── 편지(씰 카드) ── 받는 카드 페이지(card.html)와 쓰기 페이지(send.html)가 같이 써요.
 // data/works.js, js/ornament.js 다음에 불러와요.
 
-const SEAL_LABEL = "X-MAS 2026"; // 편지 위에 찍히는 문구
+const SEAL_LABEL = "X-MAS 2026"; // 소인(동그란 도장)에 찍히는 문구
+
+// ── 소인 ── 우표 위에 겹쳐 찍는 동그란 도장. 둘레를 따라 글자가 돌아요.
+// 편지(아래 postmarkSVG)와 공유 이미지(js/share.js 의 drawPostmark)가 같은 모양을 그려요.
+const POSTMARK = {
+  ring: `THE MATERIALITY OF CHRISTMAS · ${SEAL_LABEL} ·\u00a0`, // 둘레 글자 (끝의 · 가 처음과 이어져요 — 끝 칸은 안 지워지는 띄어쓰기)
+};
+let postmarkCount = 0; // 한 페이지에 편지가 여러 장이어도 글자 길(id)이 겹치지 않게
+function postmarkSVG() {
+  const R = 38, C = 2 * Math.PI * R; // 글자가 도는 원 (반지름 · 둘레)
+  const id = `pm-ring-${++postmarkCount}`;
+  return `
+    <svg class="postmark" viewBox="0 0 100 100" aria-hidden="true">
+      <defs><path id="${id}" d="M50 ${50 - R} a${R} ${R} 0 1 1 0 ${R * 2} a${R} ${R} 0 1 1 0 ${-R * 2}"/></defs>
+      <text><textPath href="#${id}" textLength="${C.toFixed(1)}" lengthAdjust="spacing">${POSTMARK.ring}</textPath></text>
+    </svg>`;
+}
 const CARD_LIMIT = { name: 20, message: 200 }; // 이름·메시지 최대 글자 수
 
 // 링크 안의 글자 ↔ 카드 내용 바꾸기 (한글도 깨지지 않게)
-// 카드 내용 = { w: 작품 번호, to: 받는 사람, from: 보내는 사람, m: 메시지 }
+// 카드 내용 = { w: 작품 번호, to: 받는 사람, from: 보내는 사람, m: 메시지, t: 쓴 날짜 "2026-12-21" }
 function encodeCard(data) {
   const bytes = new TextEncoder().encode(JSON.stringify(data));
   let bin = "";
@@ -19,31 +35,39 @@ function decodeCard(str) {
   } catch { return null; }
 }
 
+// 쓴 날짜 — 카드에는 "2026-12-21" 로 담고, 편지에는 "2026. 12. 21" 로 보여줘요
+const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const isISODate = t => typeof t === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t);
+const formatDate = t => (isISODate(t) ? t.replace(/-/g, ". ") : "");
+
 // 작품 번호(1부터) → 0부터 세는 순서 (이상한 번호면 1번으로)
 const workIndex = n => Math.min(Math.max(1, parseInt(n, 10) || 1), works.length) - 1;
 
 // 편지 한 장 만들기 — 작품 wi 의 우표 + 받는 사람 / 메시지 / 보내는 사람 칸
-// 돌려주는 것: { el: 편지, fill({to, m, from}): 글 채우기, ornament: 장식 }
+// 돌려주는 것: { el: 편지, fill({to, m, from, t}): 글 채우기, ornament: 장식 }
 function buildLetter(wi) {
   const work = works[wi];
   const el = document.createElement("article");
   el.className = "letter";
   // 우표: 가장자리 구멍 + 미색 회색 바탕 안에 작품 사진 → 제목 · 작가 + 오른쪽 아래 번호 (모양은 css/card.css 의 .stamp-body)
   el.innerHTML = `
-    <div class="letter-top"><span></span></div>
+    <p class="letter-date"></p>
     <figure class="stamp">
       <div class="stamp-edge"><div class="stamp-body">
         <div class="stamp-img"></div>
         <figcaption class="stamp-caption"><span class="t"></span><span class="a"></span><span class="n"></span></figcaption>
       </div></div>
       <span class="stamp-ornament"></span>
+      ${postmarkSVG()}
     </figure>
     <p class="to"></p>
     <p class="msg"></p>
     <p class="from"></p>`;
   const $ = sel => el.querySelector(sel);
   // 글은 전부 textContent 로 넣어요 (누가 이상한 글자를 넣어도 화면이 깨지지 않게)
-  $(".letter-top span").textContent = SEAL_LABEL;
   $(".stamp-caption .t").textContent = work.title;
   $(".stamp-caption .a").textContent = work.artist;
   $(".stamp-caption .n").textContent = String(wi + 1).padStart(2, "0");
@@ -58,7 +82,8 @@ function buildLetter(wi) {
     $(".stamp-img").appendChild(img);
   } else $(".stamp-img").classList.add("empty");
 
-  const fill = ({ to, m, from }) => {
+  const fill = ({ to, m, from, t }) => {
+    $(".letter-date").textContent = formatDate(t); // 쓴 날짜 (예전 카드엔 없어서 빈 칸)
     $(".to").textContent = `To. ${to || "you"},`;
     $(".msg").textContent = m || "";
     $(".from").textContent = `From. ${from || "someone"}`;

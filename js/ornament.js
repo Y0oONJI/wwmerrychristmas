@@ -7,6 +7,15 @@ const ORNAMENT = {
 };
 const ORNAMENT_SHAPES = ["circle", "square", "diamond"]; // 동그라미 / 네모 / 마름모(네모를 45도 돌린 것) — 모서리는 전부 뾰족하게
 
+// 트리 사진 — 메인 표지와 인스타 공유 이미지가 같이 써요
+// 트리 영역: 사진(779×1480) 위에서 잎이 있는 부분을 세모로 잡았어요. 사진을 바꾸면 이 좌표만 맞춰주면 돼요.
+const TREE_SRC = "assets/images/tree.webp";
+const TREE_IMG = { w: 779, h: 1480 };
+const TREE_AREA = [[400, 160], [30, 1340], [760, 1340]]; // 꼭대기, 왼쪽 아래, 오른쪽 아래 (사진 픽셀 기준)
+// 유리 글자 — 표지의 큰 글자 (메인 js/main.js · 공유 이미지 js/share.js)
+const GLASS_LINES = { top: "Materiality", middle: "of", bottom: "Christmas" };
+const GLASS_FONT = "700 100px Inter, Helvetica Neue, Arial, sans-serif";
+
 // 번호마다 늘 같은 값이 나오는 주사위 (새로고침해도 12번 장식은 늘 같은 모양·색)
 function dice(seed) {
   let x = (seed * 2654435761) >>> 0;

@@ -24,18 +24,23 @@ const letter = buildLetter(wi);
 document.querySelector(".preview").appendChild(letter.el);
 
 // 휴대폰: 편지에 바로 쓰는 화면 — 쓰는 칸 위에 같은 우표를 붙여요 (컴퓨터에서는 CSS로 숨겨져 있어요)
-const head = buildLetter(wi).el;
-document.querySelector(".paper-head").append(head.querySelector(".letter-top"), head.querySelector(".stamp"));
+const today = todayISO(); // 편지에 찍히는 쓴 날짜
+const head = buildLetter(wi);
+head.fill({ t: today });
+document.querySelector(".paper-head").append(head.el.querySelector(".letter-date"), head.el.querySelector(".stamp"));
 const phone = matchMedia("(max-width: 800px)");
 // 휴대폰에서는 메시지 칸이 쓴 만큼 늘어나요 (스크롤 안 생기게)
 function autosize() {
   if (!phone.matches) { form.m.style.height = ""; return; }
+  const y = scrollY; // 잠깐 줄이는 사이 페이지가 짧아지면 화면이 위로 튀어서, 스크롤 위치를 기억해 뒀다가
   form.m.style.height = "0px"; // 한 번 줄였다가 글 높이만큼 다시 늘려요 (최소 높이는 CSS)
   form.m.style.height = `${form.m.scrollHeight + form.m.offsetHeight - form.m.clientHeight}px`; // + 밑줄 두께
+  if (scrollY !== y) scrollTo(0, y); // 제자리로
 }
-phone.addEventListener("change", autosize);
+// 화면 크기가 바뀌면 다시 (옛날 아이폰 사파리는 addEventListener 가 없어서 addListener 로)
+if (phone.addEventListener) phone.addEventListener("change", autosize); else phone.addListener(autosize);
 
-const values = () => ({ to: form.to.value.trim(), m: form.m.value.trim(), from: form.from.value.trim() });
+const values = () => ({ to: form.to.value.trim(), m: form.m.value.trim(), from: form.from.value.trim(), t: today });
 function update() {
   const v = values();
   letter.fill(v);
@@ -51,7 +56,8 @@ let cardUrl = "";
 form.addEventListener("submit", e => {
   e.preventDefault();
   if (makeBtn.disabled) return;
-  cardUrl = new URL(`card.html?d=${encodeCard({ w: wi + 1, ...values() })}`, location.href).href;
+  // 카드 내용은 주소의 # 뒤에 넣어요 — # 뒤는 브라우저 안에만 있고 서버(우리·카톡 미리보기 등)로는 안 보내져요
+  cardUrl = new URL(`card.html#d=${encodeCard({ w: wi + 1, ...values() })}`, location.href).href;
   result.querySelector(".link").textContent = cardUrl;
   result.querySelector(".open").href = cardUrl;
   form.hidden = true;

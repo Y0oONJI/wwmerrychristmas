@@ -52,6 +52,113 @@ function wrapText(ctx, text, maxW) {
   return lines;
 }
 
+// 소인 — 편지의 동그란 도장(js/letter.js 의 POSTMARK)과 같은 모양을 캔버스에 그려요
+// cx, cy: 가운데 / size: 지름 (편지 SVG 의 100칸 = size)
+function drawPostmark(ctx, cx, cy, size) {
+  const k = size / 100, R = 38 * k;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-14 * Math.PI / 180);         // 편지와 같이 살짝 기울여요
+  ctx.globalAlpha = 0.5;                   // 흐리기 (편지의 .postmark opacity 와 같게)
+  ctx.globalCompositeOperation = "multiply"; // 잉크처럼
+  ctx.fillStyle = ctx.strokeStyle = "#8e949b";
+  // 둘레 글자: 맨 위에서 시작해 시계 방향으로, 한 바퀴에 꼭 맞게 고르게 벌려요
+  ctx.font = `500 ${8.6 * k}px ${MONO}`;
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  const chars = [...POSTMARK.ring];
+  const widths = chars.map(ch => ctx.measureText(ch).width);
+  const gap = (2 * Math.PI * R - widths.reduce((a, b) => a + b, 0)) / chars.length;
+  let along = 0;
+  chars.forEach((ch, i) => {
+    const mid = along + widths[i] / 2;
+    ctx.save(); ctx.rotate(mid / R); ctx.fillText(ch, 0, -R); ctx.restore();
+    along += widths[i] + gap;
+  });
+  ctx.restore();
+}
+
+// 공유 이미지 배경 — 메인 표지처럼: 자글자글 점 바탕 → 트리 → 유리 글자(세로) → 작품 장식들
+// 우표가 주인공이라 배경은 전체적으로 연하게. 진하기는 아래 BACKDROP 숫자로 조절해요 (0~1, 클수록 진하게)
+// tree: 트리 사진 (없으면 점 바탕만)
+const BACKDROP = {
+  tree: 0.18,        // 트리 진하기
+  glassTree: 0.18,   // 유리 글자 속에 비치는 흐린 트리 진하기
+  glassColor: "#f2f2f2", // 유리 글자 색
+  ornament: 0.5,     // 장식 진하기
+  ornamentSize: 28,  // 장식 크기
+};
+function drawShareBackdrop(ctx, W, H, tree) {
+  // 1) 바탕 + 점 (사이트 배경처럼 흰 점 · 연한 회색 점) — 늘 같은 무늬
+  ctx.fillStyle = "#f6f6f6"; ctx.fillRect(0, 0, W, H);
+  const dot = dice(7);
+  for (let y = 0; y < H; y += 6) for (let x = 0; x < W; x += 6) {
+    const v = dot();
+    if (v < 0.17) ctx.fillStyle = "rgba(150, 150, 150, 0.2)";
+    else if (v < 0.35) ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+    else continue;
+    ctx.fillRect(x, y, 2, 2);
+  }
+  if (!tree) return;
+
+  // 2) 트리 — 이미지 높이에 거의 꽉, 가운데
+  const th = H * 0.92, scale = th / TREE_IMG.h, tw = TREE_IMG.w * scale;
+  const tx = (W - tw) / 2, ty = H - th - H * 0.02;
+  ctx.globalAlpha = BACKDROP.tree;
+  ctx.drawImage(tree, tx, ty, tw, th);
+  ctx.globalAlpha = 1;
+
+  // 3) 유리 글자 — 글자 모양 안에만 흐린 트리가 비쳐요 (메인 표지 휴대폰 화면처럼 90도 눕혀서)
+  const glass = document.createElement("canvas");
+  glass.width = W; glass.height = H;
+  const g = glass.getContext("2d");
+  g.fillStyle = BACKDROP.glassColor; g.fillRect(0, 0, W, H); // 유리 색
+  const blur = document.createElement("canvas");               // 흐리게: 아주 작게 줄였다가 크게 늘려요 (어느 브라우저에서나 돼요)
+  blur.width = Math.ceil(W / 14); blur.height = Math.ceil(H / 14);
+  blur.getContext("2d").drawImage(tree, tx / 14, ty / 14, tw / 14, th / 14);
+  g.globalAlpha = BACKDROP.glassTree; g.imageSmoothingQuality = "high";
+  g.drawImage(blur, 0, 0, W, H);
+  g.globalAlpha = 1;
+  // 글자 세 줄을 따로 한 장에 그린 뒤 → 그 모양대로 한 번에 오려내요 (한 줄씩 오려내면 앞 줄이 지워져요)
+  const mask = document.createElement("canvas");
+  mask.width = W; mask.height = H;
+  const m = mask.getContext("2d");
+  m.translate(W, 0); m.rotate(Math.PI / 2);
+  const w = H, h = W;                                          // 눕힌 뒤 기준 가로·세로
+  m.fillStyle = "#000"; m.textAlign = "center"; m.textBaseline = "alphabetic";
+  if ("letterSpacing" in m) m.letterSpacing = "-4px";
+  const fit = (text, ratio) => { m.font = GLASS_FONT; return 100 * (w * ratio) / m.measureText(text).width; };
+  const font = size => GLASS_FONT.replace("100px", size.toFixed(1) + "px");
+  const topS = fit(GLASS_LINES.top, 0.96), botS = fit(GLASS_LINES.bottom, 0.96);
+  m.font = font(topS);
+  m.fillText(GLASS_LINES.top, w / 2, topS * 0.8);
+  m.fillText(GLASS_LINES.middle, w / 2, h / 2 + topS * 0.35);
+  m.font = font(botS);
+  m.fillText(GLASS_LINES.bottom, w / 2, h - botS * 0.02);
+  g.globalCompositeOperation = "destination-in";               // 글자 모양만 남기기
+  g.drawImage(mask, 0, 0);
+  ctx.drawImage(glass, 0, 0);
+
+  // 4) 장식 — 작품마다 하나씩 트리 잎 위에 (메인과 같은 모양·색, 자리는 늘 같게)
+  const pick = dice(31), placed = [];
+  const [a, b, c] = TREE_AREA;
+  works.forEach((_, i) => {
+    let best = null, bestD = -1;
+    for (let n = 0; n < 30; n++) {                              // 가장 빈 곳 고르기
+      let u = pick(), v = pick();
+      if (u + v > 1) { u = 1 - u; v = 1 - v; }
+      const x = a[0] + u * (b[0] - a[0]) + v * (c[0] - a[0]), y = a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]);
+      let d = Infinity;
+      for (const p of placed) d = Math.min(d, Math.hypot(p.x - x, p.y - y));
+      if (d > bestD) { bestD = d; best = { x, y }; }
+    }
+    placed.push(best);
+    ctx.globalAlpha = BACKDROP.ornament;
+    drawOrnament(ctx, i, tx + best.x * scale, ty + best.y * scale, BACKDROP.ornamentSize);
+    ctx.globalAlpha = 1;
+  });
+}
+
 const loadImage = src => new Promise((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = fail; im.src = src; });
 
 async function drawShareImage(wi) {
@@ -64,12 +171,13 @@ async function drawShareImage(wi) {
 
   // 글꼴이 다 불러와진 뒤에 그려요 (안 그러면 기본 글꼴로 찍혀요)
   await Promise.all([
-    document.fonts.load(`500 30px ${MONO}`), document.fonts.load(`400 26px ${MONO}`), document.fonts.load(`400 40px ${MONO}`),
-    document.fonts.load(`600 46px ${SANS}`, work.title), document.fonts.load(`400 30px ${SANS}`, work.artist),
+    document.fonts.load(`500 30px ${MONO}`), document.fonts.load(`400 26px ${MONO}`), document.fonts.load(`400 40px ${MONO}`), document.fonts.load(`500 30px ${MONO}`, POSTMARK.ring),
+    document.fonts.load(GLASS_FONT, GLASS_LINES.top + GLASS_LINES.bottom), document.fonts.load(`600 46px ${SANS}`, work.title), document.fonts.load(`400 30px ${SANS}`, work.artist),
   ]).catch(() => {});
   const img = work.images[0] ? await loadImage(work.images[0]).catch(() => null) : null;
+  const tree = await loadImage(TREE_SRC).catch(() => null);
 
-  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  drawShareBackdrop(ctx, W, H, tree); // 메인 표지처럼 화려한 배경
 
   // 맨 위: 전시 이름
   ctx.fillStyle = C.text; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
@@ -82,13 +190,20 @@ async function drawShareImage(wi) {
   const ratio = img ? img.naturalWidth / img.naturalHeight : 4 / 5;
   let iw = ST.maxIW, ih = iw / ratio;
   if (ih > ST.maxIH) { ih = ST.maxIH; iw = ih * ratio; }
-  iw = Math.max(iw, 440); // 아주 긴 세로 작품이어도 글이 들어갈 폭은 남겨요
+  const bw = Math.max(iw, 440); // 우표 안쪽 폭 — 아주 긴 세로 작품이어도 글이 들어갈 폭은 남겨요 (사진은 원래 비율 그대로 가운데에)
   const num = String(wi + 1).padStart(2, "0");
   ctx.font = `400 40px ${MONO}`; const numW = ctx.measureText(num).width;
   ctx.font = `600 46px ${SANS}`;
-  const titleLines = wrapText(ctx, work.title, iw - numW - 24).slice(0, 2);
+  const titleW = bw - numW - 24;
+  const titleLines = wrapText(ctx, work.title, titleW);
+  if (titleLines.length > 2) { // 두 줄이 넘으면 두 줄째 끝을 … 로 줄여요
+    titleLines.length = 2;
+    let last = titleLines[1];
+    while (last && ctx.measureText(last + "…").width > titleW) last = last.slice(0, -1);
+    titleLines[1] = last.trimEnd() + "…";
+  }
   const capH = 36 + titleLines.length * 60 + 46; // 사진과 글 사이 + 제목 줄들 + 작가
-  const sw = iw + ST.pad * 2, sh = ST.pad + ih + capH + ST.padB;
+  const sw = bw + ST.pad * 2, sh = ST.pad + ih + capH + ST.padB;
   const sx = (W - sw) / 2, sy = Math.max(330, (H - sh) / 2);
 
   // 우표 모양(구멍 뚫린 판)을 따로 그려 두고: 테두리색으로 상하좌우 2px씩 찍은 뒤 → 바탕색으로 덮어요
@@ -105,10 +220,13 @@ async function drawShareImage(wi) {
   };
   const edge = shape(ST.stroke), body = shape(ST.bg);
   for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) ctx.drawImage(edge, sx + dx, sy + dy);
+  ctx.save();                                   // 바쁜 배경 위에서 우표가 떠 보이게 그림자
+  ctx.shadowColor = "rgba(0, 0, 0, 0.16)"; ctx.shadowBlur = 60; ctx.shadowOffsetY = 20;
   ctx.drawImage(body, sx, sy);
+  ctx.restore();
   const ix = sx + ST.pad, iy = sy + ST.pad;
-  if (img) ctx.drawImage(img, ix, iy, iw, ih);
-  else { ctx.fillStyle = "#f7f7f5"; ctx.fillRect(ix, iy, iw, ih); }
+  if (img) ctx.drawImage(img, ix + (bw - iw) / 2, iy, iw, ih);
+  else { ctx.fillStyle = "#f7f7f5"; ctx.fillRect(ix, iy, bw, ih); }
   drawOrnament(ctx, wi, sx + sw - 10, sy + 10, 60); // 우표 모서리에 트리 장식
 
   // 우표 안 아래쪽: 왼쪽 제목 · 작가, 오른쪽 아래 번호
@@ -119,11 +237,11 @@ async function drawShareImage(wi) {
   ctx.fillStyle = C.sub; ctx.font = `400 30px ${SANS}`; spacing("0px");
   ctx.fillText(work.artist, ix, y + 38);
   ctx.textAlign = "right"; ctx.fillStyle = ST.num; ctx.font = `400 40px ${MONO}`; spacing("-0.5px");
-  ctx.fillText(num, ix + iw, y + 38);
+  ctx.fillText(num, ix + bw, y + 38);
 
-  // 맨 아래: X-MAS 2026
-  ctx.font = `400 26px ${MONO}`; spacing("-0.5px"); ctx.fillStyle = C.sub;
-  ctx.textAlign = "center"; ctx.fillText(SEAL_LABEL, W / 2, H - 240); // 아래쪽 답장 입력창 영역을 피해서
+  // 소인 — 우표 오른쪽 아래 번호 위에 걸쳐서 (편지와 같은 자리). X-MAS 2026 은 도장 둘레에 들어 있어요
+  const pm = sw * 0.42;
+  drawPostmark(ctx, Math.min(sx + sw * 1.03, W - pm / 2 - 24), sy + sh - pm * 0.22, pm);
 
   return cv;
 }
@@ -139,7 +257,7 @@ function openShare(wi) {
       <div class="share-preview"><p class="share-loading">Making your image…</p></div>
       <div class="share-actions">
         <button class="share-go" type="button" hidden>Share</button>
-        <a class="share-save" download="materiality-${String(wi + 1).padStart(2, "0")}.png" hidden>Save image</a>
+        <a class="share-save" download="materiality-${String(wi + 1).padStart(2, "0")}.jpg" hidden>Save image</a>
         <button class="share-copy" type="button">Copy link</button>
         <button class="share-close" type="button">Close</button>
       </div>
@@ -169,7 +287,7 @@ function openShare(wi) {
   box.addEventListener("click", e => { if (e.target === box) close(); });
   addEventListener("keydown", onKey);
 
-  drawShareImage(wi).then(cv => new Promise(ok => cv.toBlob(ok, "image/png"))).then(blob => {
+  drawShareImage(wi).then(cv => new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.92))).then(blob => {
     if (!blob) throw new Error("no image");
     if (!box.isConnected) return;                       // 이미지가 다 만들어지기 전에 닫았으면 그만
     const url = imageUrl = URL.createObjectURL(blob);
@@ -178,7 +296,7 @@ function openShare(wi) {
     const save = box.querySelector(".share-save");
     save.href = url; save.hidden = false;
     save.addEventListener("click", () => track("Share Image Saved", { work_no: wi + 1 }));
-    const file = new File([blob], save.getAttribute("download"), { type: "image/png" });
+    const file = new File([blob], save.getAttribute("download"), { type: "image/jpeg" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       const go = box.querySelector(".share-go");
       go.hidden = false;

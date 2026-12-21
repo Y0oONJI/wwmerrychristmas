@@ -2,6 +2,19 @@
 
 const hero = document.getElementById("hero");
 
+// 표지 높이 고정 — 휴대폰은 스크롤할 때 주소창이 숨었다 나타나며 화면 높이가 계속 바뀌어서,
+// 그때마다 표지·트리 크기가 바뀌고 유리 글자를 다시 그려 움찔거려요. 그래서 처음 높이로 고정해 두고,
+// 휴대폰은 화면을 돌려서 가로 폭이 바뀔 때만, 컴퓨터는 창 크기를 바꿀 때마다 다시 재요. (css/main.css 의 --vh-lock)
+const touchOnly = matchMedia("(hover: none)").matches;
+let lockedW = 0;
+function lockViewport() {
+  if (touchOnly && innerWidth === lockedW) return;
+  lockedW = innerWidth;
+  document.documentElement.style.setProperty("--vh-lock", `${innerHeight}px`);
+}
+lockViewport();
+addEventListener("resize", lockViewport);
+
 // 작품 정보에 " < & 같은 글자가 있어도 화면이 깨지지 않게 바꿔줘요
 const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 
@@ -22,8 +35,7 @@ function onResizeDone(fn, el) {
 // ── 유리 글자 ── 표지 크기에 맞춰 글자를 그리고, 그 모양대로 유리 효과를 오려내요
 // 위: Materiality / 가운데: of / 아래: Christmas (아래 끝에 살짝 잘리게)
 // 모바일(세로 화면)에서는 글자 전체를 90도 눕혀서 세로로 길게 써요
-const GLASS_LINES = { top: "Materiality", middle: "of", bottom: "Christmas" };
-const GLASS_FONT = "700 100px Inter, Helvetica Neue, Arial, sans-serif";
+// 글자(GLASS_LINES)·글꼴(GLASS_FONT)은 js/ornament.js 에 있어요 (공유 이미지도 같이 써요)
 let glassMaskUrl = null;
 function drawGlassTitle() {
   const W = hero.clientWidth, H = hero.clientHeight;
@@ -79,9 +91,7 @@ document.fonts.load(GLASS_FONT).finally(() => {
 // 장식 모양·색은 작품 번호로 정해져서 늘 같아요 (아래 씰 칸에도 같은 장식이 찍혀요).
 // 마우스를 올리면 작품 미리보기가 뜨고, 누르면 그 작품으로 가요.
 // (장식 모양·색 정하는 규칙은 js/ornament.js 에 있어요 — 받는 카드 페이지도 같이 써요)
-// 트리 영역 — 트리 사진(779×1480) 위에서 잎이 있는 부분을 세모로 잡았어요. 사진을 바꾸면 이 좌표만 맞춰주면 돼요.
-const TREE_IMG = { w: 779, h: 1480 };
-const TREE_AREA = [[400, 160], [30, 1340], [760, 1340]]; // 꼭대기, 왼쪽 아래, 오른쪽 아래 (사진 픽셀 기준)
+// 트리 사진 크기·잎이 있는 영역(TREE_IMG, TREE_AREA)은 js/ornament.js 에 있어요 (공유 이미지도 같이 써요)
 
 const ornamentLayer = document.createElement("div");
 ornamentLayer.className = "ornaments";
