@@ -57,7 +57,9 @@
   background: var(--bg);                         /* 뒤 트리 배경 위에서도 읽히게 */
   word-break: break-all;
   max-height: 4.6em; overflow: hidden;           /* 링크가 길어서 세 줄까지만 */
+  -webkit-user-select: all; user-select: all;    /* 누르면 링크 전체가 한 번에 선택돼요 */
 }
+.result .link.full { max-height: none; }         /* 복사가 막혔을 때: 끝까지 다 보여줘요 */
 .result .actions { margin-top: var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .result .open, .result .share { background: var(--bg); color: var(--text); } /* 흰 바탕 — 뒤 트리 배경에 글자가 묻히지 않게 */
 .result .edit { margin-top: var(--sp-5); padding: 0; border: 0; background: none; color: var(--sub); font-size: var(--fs-1); }
@@ -100,7 +102,9 @@
   .f-to input, .f-from input { flex: 1; min-width: 0; font-weight: 600; }
   .f-msg { margin-top: var(--sp-4); flex-direction: column-reverse; gap: var(--sp-1); } /* 글자 수는 칸 아래로 */
   .f-msg > span { justify-content: flex-end; }
-  .f-msg > span b { display: none; }        /* "Message" 글자는 빼고 글자 수만 */
+  .f-msg > span b {                          /* "Message" 글자는 화면에서만 숨겨요 (화면 읽기 기능은 읽어요) */
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
   .f-msg textarea { min-height: calc(1.6em * 3 + var(--sp-2)); overflow: hidden; border-bottom: 0; } /* 처음엔 세 줄, 쓰는 만큼 늘어나요 (js/send.js) */
   .f-from { margin-top: var(--sp-5); margin-left: 40%; }
 

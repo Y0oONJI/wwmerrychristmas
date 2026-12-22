@@ -18,7 +18,7 @@ const d = new URLSearchParams(location.hash.slice(1)).get("d") || oldD;
 if (oldD) { // 주소창·방문 기록에서 ?d= 만 빼고 (다른 ? 정보는 그대로) # 뒤로 옮겨요
   const u = new URL(location.href);
   u.searchParams.delete("d");
-  u.hash = `d=${oldD}`;
+  u.hash = `d=${d}`; // 화면에 보여주는 그 카드로
   history.replaceState(null, "", u.href);
 }
 const decoded = d ? decodeCard(d) : null;
@@ -34,12 +34,16 @@ const card = isCard(decoded)
 if (card) showCard(card);
 else showBroken();
 
+// 같은 탭에서 다른 카드 링크를 열면 # 뒤만 바뀌어서 페이지가 다시 안 불려요 → 직접 다시 불러서 새 카드를 보여줘요
+addEventListener("hashchange", () => location.reload());
+
 function showCard(card) {
   const wi = workIndex(card.w);
   const letter = buildLetter(wi);
   letter.fill(card);
   // 답장: 이 카드를 보낸 사람이 받는 사람으로 미리 채워진 쓰기 페이지
-  const reply = new URLSearchParams({ w: wi + 1, to: card.from || "" });
+  // 이름은 # 뒤에 넣어요 — ? 뒤에 넣으면 서버로 이름이 가요
+  const reply = `w=${wi + 1}` + (card.from ? `#${new URLSearchParams({ to: card.from })}` : "");
 
   page.innerHTML = `
     <div class="stage"></div>

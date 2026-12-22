@@ -1,5 +1,5 @@
 // ── 카드 쓰기 페이지(send.html) ──
-// send.html?w=작품번호 로 열어요 (받은 카드에서 답장할 땐 &to=이름 이 미리 채워져요).
+// send.html?w=작품번호 로 열어요 (받은 카드에서 답장할 땐 #to=이름 이 미리 채워져요 — 예전 ?to= 도 돼요).
 // 쓰는 대로 오른쪽 편지에 바로 보이고, "Make a card"를 누르면 카드 링크가 만들어져요.
 
 const params = new URLSearchParams(location.search);
@@ -9,6 +9,7 @@ const result = document.querySelector(".result");
 const makeBtn = form.querySelector(".make");
 const count = form.querySelector(".count");
 const page = document.getElementById("sendPage");
+const linkBox = result.querySelector(".link");
 
 document.title = `Send “${works[wi].title}” — The Materiality of Christmas`;
 document.querySelector(".work-name").textContent = works[wi].title;
@@ -17,7 +18,13 @@ document.querySelector(".work-artist").textContent = works[wi].artist;
 // 글자 수 제한
 form.to.maxLength = form.from.maxLength = CARD_LIMIT.name;
 form.m.maxLength = CARD_LIMIT.message;
-if (params.get("to")) form.to.value = params.get("to").slice(0, CARD_LIMIT.name);
+// 답장할 사람 이름: # 뒤(서버로 안 가요) 또는 예전 방식 ? 뒤 → 채우고 나면 주소에서 지워요
+const replyTo = new URLSearchParams(location.hash.slice(1)).get("to") || params.get("to");
+if (replyTo) {
+  form.to.value = cut(replyTo, CARD_LIMIT.name);
+  params.delete("to");
+  history.replaceState(null, "", location.pathname + (String(params) ? `?${params}` : ""));
+}
 
 // 미리보기 편지
 const letter = buildLetter(wi);
@@ -39,9 +46,22 @@ function autosize() {
 }
 // 화면 크기가 바뀌면 다시 (옛날 아이폰 사파리는 addEventListener 가 없어서 addListener 로)
 if (phone.addEventListener) phone.addEventListener("change", autosize); else phone.addListener(autosize);
+// 폰을 가로·세로로 돌리면 한 줄에 들어가는 글자가 달라져서 다시 맞춰요 (주소창이 들어갔다 나올 때는 폭이 그대로라 안 해요)
+let lastW = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; autosize(); } });
 
-const values = () => ({ to: form.to.value.trim(), m: form.m.value.trim(), from: form.from.value.trim(), t: todayISO() });
+// 글자 수 제한까지만 — 아이폰 한글 입력은 가끔 한 글자 넘쳐서, 받는 쪽에서 잘리기 전에 여기서 맞춰요
+// (글자 단위로 잘라서 이모지가 반쪽 나지 않게)
+function cut(text, max) { const chars = [...text]; return chars.length > max ? chars.slice(0, max).join("") : text; }
+let date = todayISO(); // 편지에 보이는 날짜 = 카드에 저장되는 날짜 (만들 때 한 번 더 맞춰요)
+const values = () => ({
+  to: cut(form.to.value.trim(), CARD_LIMIT.name),
+  m: cut(form.m.value.trim(), CARD_LIMIT.message),
+  from: cut(form.from.value.trim(), CARD_LIMIT.name),
+  t: date,
+});
 function update() {
+  date = todayISO();
   const v = values();
   letter.fill(v);
   headDate.textContent = formatDate(v.t);
@@ -56,10 +76,12 @@ update();
 let cardUrl = "";
 form.addEventListener("submit", e => {
   e.preventDefault();
+  update(); // 날짜를 지금으로 맞추고(자정 넘김) 편지에 보이는 것과 링크 내용을 똑같이
   if (makeBtn.disabled) return;
   // 카드 내용은 주소의 # 뒤에 넣어요 — # 뒤는 브라우저 안에만 있고 서버(우리·카톡 미리보기 등)로는 안 보내져요
   cardUrl = new URL(`card.html#d=${encodeCard({ w: wi + 1, ...values() })}`, location.href).href;
-  result.querySelector(".link").textContent = cardUrl;
+  linkBox.textContent = cardUrl;
+  linkBox.classList.remove("full");
   result.querySelector(".open").href = cardUrl;
   form.hidden = true;
   result.hidden = false;
@@ -70,18 +92,34 @@ result.querySelector(".edit").addEventListener("click", () => { result.hidden = 
 
 // 링크 복사
 const copyBtn = result.querySelector(".copy");
-copyBtn.addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(cardUrl);
-    copyBtn.textContent = "Copied!";
-  } catch {
-    // 복사가 막힌 브라우저: 링크 글자를 선택해둬서 직접 복사할 수 있게 하고, 그렇다고 알려줘요
+// 예전 방식 복사 — 새 방식(clipboard)이 막힌 앱 안 브라우저(카톡·인스타 등)용
+function oldCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px"; // 16px: 아이폰이 화면을 확대하지 않게
+  document.body.appendChild(ta);
+  ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch {}
+  ta.remove();
+  return ok;
+}
+async function copyLink() {
+  let ok = false;
+  try { await navigator.clipboard.writeText(cardUrl); ok = true; } catch { ok = oldCopy(cardUrl); }
+  if (ok) copyBtn.textContent = "Copied!";
+  else {
+    // 둘 다 막혔을 때: 링크를 끝까지 다 보여주고 선택해 둬요 → 길게 눌러 직접 복사
+    linkBox.classList.add("full");
     const range = document.createRange();
-    range.selectNodeContents(result.querySelector(".link"));
+    range.selectNodeContents(linkBox);
     getSelection().removeAllRanges(); getSelection().addRange(range);
     copyBtn.textContent = "Selected — copy it";
   }
   setTimeout(() => { copyBtn.textContent = "Copy link"; }, 2000);
+}
+copyBtn.addEventListener("click", () => {
+  copyLink();
   track("Card Link Copied", { work_no: wi + 1 });
 });
 
@@ -90,7 +128,8 @@ const shareBtn = result.querySelector(".share");
 if (navigator.share) {
   shareBtn.hidden = false;
   shareBtn.addEventListener("click", () => {
+    navigator.share({ title: "A card for you", text: `To. ${values().to} — a Christmas card is waiting for you.`, url: cardUrl })
+      .catch(err => { if (!err || err.name !== "AbortError") copyLink(); }); // 직접 취소한 게 아니라 실패했으면 → 링크 복사로
     track("Card Shared", { work_no: wi + 1 });
-    navigator.share({ title: "A card for you", text: `To. ${values().to} — a Christmas card is waiting for you.`, url: cardUrl }).catch(() => {});
   });
 }

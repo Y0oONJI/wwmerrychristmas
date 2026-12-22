@@ -25,9 +25,9 @@ let trackReady = false;
     /^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname);
   if (isLocal) return;
 
-  // 주소 속 #d=... / ?d=...(카드 내용), ?to=...(이름) 지우기 — 다른 값(?w=3 같은)은 그대로 둬요
+  // 주소 속 #d=... / ?d=...(카드 내용), #to=... / ?to=...(이름) 지우기 — 다른 값(?w=3 같은)은 그대로 둬요
   const stripCard = s => s
-    .replace(/#.*$/, h => (/[#&]d=/.test(h) ? "" : h)) // # 뒤에 카드 내용이 있으면 # 뒤를 통째로
+    .replace(/#.*$/, h => (/[#&](d|to)=/.test(h) ? "" : h)) // # 뒤에 카드 내용·이름이 있으면 # 뒤를 통째로
     .replace(/\?[^#]*/, q => {
       const kept = q.slice(1).split("&").filter(p => !/^(d|to)=/.test(p));
       return kept.length ? "?" + kept.join("&") : "";

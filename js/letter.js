@@ -48,6 +48,9 @@ const workIndex = n => Math.min(Math.max(1, parseInt(n, 10) || 1), works.length)
 
 // 편지 한 장 만들기 — 작품 wi 의 우표 + 받는 사람 / 메시지 / 보내는 사람 칸
 // 돌려주는 것: { el: 편지, fill({to, m, from, t}): 글 채우기, ornament: 장식 }
+// 통계 파일(js/analytics.js)이 광고 차단 앱에 막혀도 버튼·카드가 멈추지 않게 — 그땐 아무것도 안 하는 track 으로
+if (typeof window.track !== "function") window.track = () => {};
+
 function buildLetter(wi) {
   const work = works[wi];
   const el = document.createElement("article");
