@@ -138,6 +138,7 @@ function drawShareBackdrop(ctx, W, H, tree) {
   g.globalCompositeOperation = "destination-in";               // 글자 모양만 남기기
   g.drawImage(mask, 0, 0);
   ctx.drawImage(glass, 0, 0);
+  free(glass, blur, mask);                                     // 다 쓴 큰 그림판은 바로 비워요 (아이폰은 그림판 메모리 한도가 있어요)
 
   // 4) 장식 — 작품마다 하나씩 트리 잎 위에 (메인과 같은 모양·색, 자리는 늘 같게)
   const pick = dice(31), placed = [];
@@ -159,6 +160,17 @@ function drawShareBackdrop(ctx, W, H, tree) {
   });
 }
 
+// 다 쓴 그림판 비우기 — 크기를 0으로 만들면 브라우저가 메모리를 돌려받아요
+const free = (...cs) => cs.forEach(c => { c.width = c.height = 0; });
+
+// 폭 안에 안 들어가면 끝을 줄이고 … 붙이기 (이모지가 반쪽으로 잘리지 않게 글자 단위로 줄여요)
+function clip(ctx, text, maxW) {
+  if (ctx.measureText(text).width <= maxW) return text;
+  const chars = [...text];
+  while (chars.length && ctx.measureText(chars.join("") + "…").width > maxW) chars.pop();
+  return chars.join("").trimEnd() + "…";
+}
+
 const loadImage = src => new Promise((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = fail; im.src = src; });
 
 async function drawShareImage(wi) {
@@ -166,6 +178,7 @@ async function drawShareImage(wi) {
   const cv = document.createElement("canvas");
   cv.width = SHARE.w; cv.height = SHARE.h;
   const ctx = cv.getContext("2d");
+  if (!ctx) throw new Error("no canvas");
   const W = SHARE.w, H = SHARE.h;
   const spacing = v => { if ("letterSpacing" in ctx) ctx.letterSpacing = v; };
 
@@ -198,9 +211,7 @@ async function drawShareImage(wi) {
   const titleLines = wrapText(ctx, work.title, titleW);
   if (titleLines.length > 2) { // 두 줄이 넘으면 두 줄째 끝을 … 로 줄여요
     titleLines.length = 2;
-    let last = titleLines[1];
-    while (last && ctx.measureText(last + "…").width > titleW) last = last.slice(0, -1);
-    titleLines[1] = last.trimEnd() + "…";
+    titleLines[1] = clip(ctx, titleLines[1] + "…", titleW);
   }
   const capH = 36 + titleLines.length * 60 + 46; // 사진과 글 사이 + 제목 줄들 + 작가
   const sw = bw + ST.pad * 2, sh = ST.pad + ih + capH + ST.padB;
@@ -224,6 +235,7 @@ async function drawShareImage(wi) {
   ctx.shadowColor = "rgba(0, 0, 0, 0.16)"; ctx.shadowBlur = 60; ctx.shadowOffsetY = 20;
   ctx.drawImage(body, sx, sy);
   ctx.restore();
+  free(edge, body);
   const ix = sx + ST.pad, iy = sy + ST.pad;
   if (img) ctx.drawImage(img, ix + (bw - iw) / 2, iy, iw, ih);
   else { ctx.fillStyle = "#f7f7f5"; ctx.fillRect(ix, iy, bw, ih); }
@@ -235,7 +247,7 @@ async function drawShareImage(wi) {
   ctx.fillStyle = C.text; ctx.font = `600 46px ${SANS}`; spacing("-0.5px");
   for (const line of titleLines) { y += 52; ctx.fillText(line, ix, y); y += 8; }
   ctx.fillStyle = C.sub; ctx.font = `400 30px ${SANS}`; spacing("0px");
-  ctx.fillText(work.artist, ix, y + 38);
+  ctx.fillText(clip(ctx, work.artist, bw - numW - 24), ix, y + 38); // 이름이 길어도 번호랑 안 겹치게
   ctx.textAlign = "right"; ctx.fillStyle = ST.num; ctx.font = `400 40px ${MONO}`; spacing("-0.5px");
   ctx.fillText(num, ix + bw, y + 38);
 
@@ -287,7 +299,7 @@ function openShare(wi) {
   box.addEventListener("click", e => { if (e.target === box) close(); });
   addEventListener("keydown", onKey);
 
-  drawShareImage(wi).then(cv => new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.92))).then(blob => {
+  drawShareImage(wi).then(cv => new Promise(ok => cv.toBlob(b => { free(cv); ok(b); }, "image/jpeg", 0.92))).then(blob => {
     if (!blob) throw new Error("no image");
     if (!box.isConnected) return;                       // 이미지가 다 만들어지기 전에 닫았으면 그만
     const url = imageUrl = URL.createObjectURL(blob);
@@ -306,7 +318,7 @@ function openShare(wi) {
       });
     }
   }).catch(() => {
-    // 컴퓨터에서 파일을 바로 열었을 때(file://)는 브라우저가 이미지 만들기를 막을 수 있어요 — 배포한 사이트에서는 돼요
-    box.querySelector(".share-preview").innerHTML = `<p class="share-loading">이미지를 만들 수 없어요. 배포한 사이트에서 다시 시도해 주세요.</p>`;
+    // 메모리가 모자라거나(아이폰), 컴퓨터에서 파일을 바로 열었을 때(file://) 실패할 수 있어요
+    if (box.isConnected) box.querySelector(".share-preview").innerHTML = `<p class="share-loading">이미지를 만들 수 없어요. 잠시 뒤 다시 시도해 주세요.</p>`;
   });
 }

@@ -24,10 +24,10 @@ const letter = buildLetter(wi);
 document.querySelector(".preview").appendChild(letter.el);
 
 // 휴대폰: 편지에 바로 쓰는 화면 — 쓰는 칸 위에 같은 우표를 붙여요 (컴퓨터에서는 CSS로 숨겨져 있어요)
-const today = todayISO(); // 편지에 찍히는 쓴 날짜
+// 편지에 찍히는 쓴 날짜 — 페이지를 연 날이 아니라 '지금' 날짜 (밤 12시를 넘겨 쓰면 다음 날로)
 const head = buildLetter(wi);
-head.fill({ t: today });
-document.querySelector(".paper-head").append(head.el.querySelector(".letter-date"), head.el.querySelector(".stamp"));
+const headDate = head.el.querySelector(".letter-date");
+document.querySelector(".paper-head").append(headDate, head.el.querySelector(".stamp"));
 const phone = matchMedia("(max-width: 800px)");
 // 휴대폰에서는 메시지 칸이 쓴 만큼 늘어나요 (스크롤 안 생기게)
 function autosize() {
@@ -40,10 +40,11 @@ function autosize() {
 // 화면 크기가 바뀌면 다시 (옛날 아이폰 사파리는 addEventListener 가 없어서 addListener 로)
 if (phone.addEventListener) phone.addEventListener("change", autosize); else phone.addListener(autosize);
 
-const values = () => ({ to: form.to.value.trim(), m: form.m.value.trim(), from: form.from.value.trim(), t: today });
+const values = () => ({ to: form.to.value.trim(), m: form.m.value.trim(), from: form.from.value.trim(), t: todayISO() });
 function update() {
   const v = values();
   letter.fill(v);
+  headDate.textContent = formatDate(v.t);
   count.textContent = `${form.m.value.length} / ${CARD_LIMIT.message}`;
   makeBtn.disabled = !(v.to && v.m && v.from); // 세 칸 다 써야 만들 수 있어요
   autosize();

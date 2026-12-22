@@ -15,7 +15,12 @@ const isLocal = location.protocol === "file:" ||
 const page = document.getElementById("cardPage");
 const oldD = new URLSearchParams(location.search).get("d"); // 예전 방식 링크
 const d = new URLSearchParams(location.hash.slice(1)).get("d") || oldD;
-if (oldD) history.replaceState(null, "", `${location.pathname}#d=${oldD}`); // 주소창·방문 기록에서 ? 부분 정리
+if (oldD) { // 주소창·방문 기록에서 ?d= 만 빼고 (다른 ? 정보는 그대로) # 뒤로 옮겨요
+  const u = new URL(location.href);
+  u.searchParams.delete("d");
+  u.hash = `d=${oldD}`;
+  history.replaceState(null, "", u.href);
+}
 const decoded = d ? decodeCard(d) : null;
 // 제대로 된 카드인지 확인 — 링크가 잘리거나 일부만 복사되면 내용을 못 읽어요
 const isCard = c => c && typeof c === "object" && typeof c.m === "string";

@@ -6,7 +6,7 @@
   const artists = [...new Set(works.map(w => w.artist).filter(Boolean))]; // 작가 이름 — 같은 이름은 한 번만
 
   for (const { role, names } of credits) {
-    const list = names === "works" ? artists : names;
+    const list = names === "works" ? artists : [].concat(names); // "이름" 하나만 써도 목록으로
     if (!list || !list.length) continue; // 이름이 없는 칸은 안 보여요
     const block = document.createElement("section");
     block.className = "credit" + (list.length > 8 ? " wide" : "");
