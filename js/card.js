@@ -41,15 +41,12 @@ function showCard(card) {
   const wi = workIndex(card.w);
   const letter = buildLetter(wi);
   letter.fill(card);
-  // 답장: 이 카드를 보낸 사람이 받는 사람으로 미리 채워진 쓰기 페이지
-  // 이름은 # 뒤에 넣어요 — ? 뒤에 넣으면 서버로 이름이 가요
-  const reply = `w=${wi + 1}` + (card.from ? `#${new URLSearchParams({ to: card.from })}` : "");
 
   page.innerHTML = `
     <div class="stage"></div>
     <nav class="after">
       <a href="work.html?id=${wi + 1}">See the work <span class="chev" aria-hidden="true"></span></a>
-      <a href="send.html?${reply}">Send one back <span class="chev" aria-hidden="true"></span></a>
+      <a href="send.html?w=${wi + 1}">Send your own card <span class="chev" aria-hidden="true"></span></a>
     </nav>`;
   page.querySelector(".stage").appendChild(letter.el);
   if (card !== DEMO_CARD) track("Card Opened", { work_no: wi + 1 });

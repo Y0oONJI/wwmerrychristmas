@@ -1,5 +1,5 @@
 // ── 카드 쓰기 페이지(send.html) ──
-// send.html?w=작품번호 로 열어요 (받은 카드에서 답장할 땐 #to=이름 이 미리 채워져요 — 예전 ?to= 도 돼요).
+// send.html?w=작품번호 로 열어요. 받은 카드의 "Send your own card"도 같은 작품의 빈 쓰기 화면으로 와요.
 // 쓰는 대로 오른쪽 편지에 바로 보이고, "Make a card"를 누르면 카드 링크가 만들어져요.
 
 const params = new URLSearchParams(location.search);
@@ -18,13 +18,6 @@ document.querySelector(".work-artist").textContent = works[wi].artist;
 // 글자 수 제한
 form.to.maxLength = form.from.maxLength = CARD_LIMIT.name;
 form.m.maxLength = CARD_LIMIT.message;
-// 답장할 사람 이름: # 뒤(서버로 안 가요) 또는 예전 방식 ? 뒤 → 채우고 나면 주소에서 지워요
-const replyTo = new URLSearchParams(location.hash.slice(1)).get("to") || params.get("to");
-if (replyTo) {
-  form.to.value = cut(replyTo, CARD_LIMIT.name);
-  params.delete("to");
-  history.replaceState(null, "", location.pathname + (String(params) ? `?${params}` : ""));
-}
 
 // 미리보기 편지
 const letter = buildLetter(wi);
