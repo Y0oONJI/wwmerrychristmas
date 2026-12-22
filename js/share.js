@@ -266,14 +266,13 @@ function openShare(wi) {
   box.setAttribute("aria-label", "Share");
   box.innerHTML = `
     <div class="share-inner">
-      <div class="share-preview"><p class="share-loading">Making your image…</p></div>
+      <div class="share-preview"><p class="share-loading">이미지를 만드는 중…</p></div>
       <div class="share-actions">
-        <button class="share-go" type="button" hidden>Share</button>
-        <a class="share-save" download="materiality-${String(wi + 1).padStart(2, "0")}.jpg" hidden>Save image</a>
-        <button class="share-copy" type="button">Copy link</button>
-        <button class="share-close" type="button">Close</button>
+        <a class="share-save" download="materiality-${String(wi + 1).padStart(2, "0")}.jpg" hidden>이미지 저장</a>
+        <button class="share-copy" type="button">링크 복사</button>
+        <button class="share-close" type="button">닫기</button>
       </div>
-      <p class="share-hint">Copy link로 링크를 먼저 복사해두고, 이미지를 스토리에 올린 뒤 링크 스티커에 붙여넣어 주세요.</p>
+      <p class="share-hint">링크 복사로 링크를 먼저 복사해두고, 이미지를 스토리에 올린 뒤 링크 스티커에 붙여넣어 주세요.</p>
     </div>`;
   document.body.appendChild(box);
   document.body.style.overflow = "hidden";
@@ -291,9 +290,9 @@ function openShare(wi) {
   const copyBtn = box.querySelector(".share-copy");
   copyBtn.addEventListener("click", async () => {
     const link = new URL(`work.html?id=${wi + 1}`, location.href).href;
-    try { await navigator.clipboard.writeText(link); copyBtn.textContent = "Copied!"; }
+    try { await navigator.clipboard.writeText(link); copyBtn.textContent = "복사했어요!"; }
     catch { prompt("링크를 복사해 주세요", link); } // 복사가 막힌 브라우저: 직접 복사할 수 있게 보여줘요
-    setTimeout(() => { copyBtn.textContent = "Copy link"; }, 1600);
+    setTimeout(() => { copyBtn.textContent = "링크 복사"; }, 1600);
     track("Work Link Copied", { work_no: wi + 1 });
   });
   box.addEventListener("click", e => { if (e.target === box) close(); });
@@ -307,16 +306,20 @@ function openShare(wi) {
     preview.innerHTML = `<img src="${url}" alt="Share image">`;
     const save = box.querySelector(".share-save");
     save.href = url; save.hidden = false;
-    save.addEventListener("click", () => track("Share Image Saved", { work_no: wi + 1 }));
+    // 이미지 저장 — 다른 앱들처럼: 휴대폰은 공유 창(→ "이미지 저장"으로 사진 앱에, 인스타로 바로 보내기도 돼요),
+    // 공유 창이 없는 컴퓨터는 파일로 내려받기
     const file = new File([blob], save.getAttribute("download"), { type: "image/jpeg" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      const go = box.querySelector(".share-go");
-      go.hidden = false;
-      go.addEventListener("click", () => {
-        track("Share Image Shared", { work_no: wi + 1 });
-        navigator.share({ files: [file] }).catch(() => {});
+    const canShareFile = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+    save.addEventListener("click", e => {
+      track("Share Image Saved", { work_no: wi + 1, via: canShareFile ? "share_sheet" : "download" });
+      if (!canShareFile) return;                        // 컴퓨터: 그대로 다운로드
+      e.preventDefault();
+      navigator.share({ files: [file] }).catch(err => {
+        // 직접 닫은 게 아니라 공유 창이 실패했으면 → 파일로 내려받기
+        if (err && (err.name === "AbortError" || err.name === "InvalidStateError")) return;
+        const a = document.createElement("a"); a.href = url; a.download = save.getAttribute("download"); a.click();
       });
-    }
+    });
   }).catch(() => {
     // 메모리가 모자라거나(아이폰), 컴퓨터에서 파일을 바로 열었을 때(file://) 실패할 수 있어요
     if (box.isConnected) box.querySelector(".share-preview").innerHTML = `<p class="share-loading">이미지를 만들 수 없어요. 잠시 뒤 다시 시도해 주세요.</p>`;

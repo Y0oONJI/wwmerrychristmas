@@ -23,8 +23,8 @@ if (!w) {
           <p class="artist">${esc(w.artist)}</p>
           <p class="desc">${esc(w.description)}</p>
           <div class="actions">
-            <a class="send-btn" href="send.html?w=${id}">Send a card</a>
-            <button class="share-btn" type="button">Share</button>
+            <a class="send-btn" href="send.html?w=${id}">카드 보내기</a>
+            <button class="share-btn" type="button">공유하기</button>
           </div>
           <div class="nav">${prev}<a href="index.html#work">All Works</a>${next}</div>
         </div>

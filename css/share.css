@@ -24,7 +24,7 @@
   background: transparent; color: var(--text);
   text-decoration: none; cursor: pointer;
 }
-.share-actions .share-go { background: var(--text); color: #fff; }
+.share-actions .share-save { background: var(--text); color: #fff; } /* 제일 중요한 버튼 */
 .share-hint { max-width: 320px; font-family: var(--font-title); font-size: var(--fs-1); line-height: 1.6; color: var(--sub); text-align: center; word-break: keep-all; }
 @media (max-width: 600px) {
   .share-preview { height: min(58vh, 640px); }  /* 휴대폰: 버튼·안내까지 한 화면에 들어오게 */

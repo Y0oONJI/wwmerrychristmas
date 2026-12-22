@@ -138,3 +138,6 @@ body { background: transparent; color: var(--text); font-family: var(--font); le
 .p-square { border-radius: 0; }
 /* 마름모: 네모를 45도 돌려요. 대각선이 길어 보이니 조금 줄여서 다른 도형과 같은 크기로 보이게 */
 .particle.p-diamond { width: calc(var(--s) * 0.8); height: calc(var(--s) * 0.8); transform: translate(-50%, -50%) rotate(45deg); }
+
+/* 한국어 버튼 — 고정폭 글꼴(DM Mono)의 띄어쓰기가 한글 사이에서 너무 넓어 보여서 좁혀요 */
+button, .after a, .send-btn, .result .open, .share-actions a { word-spacing: -0.3em; }

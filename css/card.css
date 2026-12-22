@@ -1,5 +1,9 @@
 /* ── 받은 카드 페이지(card.html) 전용 스타일 ── */
 
+/* 편지 글씨 색 — 새까만 대신 부드러운 먹색 / 편지 폭 (쓰기 페이지도 같이 써요) */
+:root { --ink: #555; --letter-w: 520px; }
+@media (max-width: 800px) { :root { --letter-w: 360px; } }
+
 body { background: var(--bg); display: flex; flex-direction: column; min-height: 100vh; }  /* 흰 바탕 — 내용이 짧아도 푸터는 화면 맨 아래에 */
 /* 편지지 배경 — 메인의 트리 사진을 화면에 꽉 채워(잘려도 괜찮게) 아주 옅게 깔아요. 받은 카드·쓰기 페이지 공통
    진하기는 opacity, 사진에서 어느 부분이 보일지는 background-position 으로 조정해요 */
@@ -19,7 +23,7 @@ body::before {
 }
 
 /* 편지가 놓이는 자리 */
-.stage { position: relative; width: min(360px, 100%); }
+.stage { position: relative; width: min(var(--letter-w), 100%); }
 
 /* ── 편지 ── */
 .letter {
@@ -28,21 +32,30 @@ body::before {
   padding: var(--sp-5);
   border: 1px solid var(--line);   /* 흰 바탕 위 흰 편지 — 가는 선으로만 구분 */
   font-size: var(--fs-3); line-height: 1.7;
+  color: var(--ink);
 }
 
-/* 우표 — 가장자리에 구멍, 회색 바탕 안에 작품 사진 · 제목 · 작가 · 번호 (js/letter.js) */
-.stamp { position: relative; width: 66%; margin: var(--sp-5) auto 0; }
-/* 쓴 날짜 — 편지 오른쪽 위에 작게 (js/letter.js) */
-.letter-date { text-align: right; font-family: var(--font); font-size: var(--fs-1); line-height: 1; color: var(--sub); min-height: 1em; }
-.stamp-edge {
+/* ── 편지 위쪽 ── 진짜 우편물처럼: 왼쪽엔 엽서 같은 전시 정보, 오른쪽 구석엔 우표가 살짝 기울어 붙어 있어요 (js/letter.js) */
+.letter-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-3); }
+.letter-info { flex: 1; min-width: 0; padding-top: var(--sp-1); font-family: var(--font); text-transform: uppercase; }
+.li-title { font-size: var(--fs-1); font-weight: 500; line-height: 1.35; letter-spacing: 0.02em; }
+.li-meta { margin-top: var(--sp-3); display: flex; flex-direction: column; font-size: var(--fs-1); line-height: 1.5; color: var(--sub); }
+.letter-date { font-family: var(--font); }
+/* 우표 — 가장자리에 구멍, 회색 바탕 안에 작품 사진 · 제목 · 작가 · 번호 */
+.stamp { position: relative; flex: 0 0 min(46%, 210px); margin: 0; transform: rotate(2deg); transform-origin: 70% 30%; }
+/* 구멍 난 우표 바탕은 뒤쪽 한 겹(.stamp-paper)에만 그리고, 사진·글은 그 위에 그냥 얹어요.
+   (우표 전체를 오려내면 창 크기를 바꿀 때 안의 글씨까지 다시 그려지면서 깜빡였어요) */
+.stamp-edge { position: relative; isolation: isolate; }
+.stamp-paper {
   --stroke: #e5e8ec;                      /* 우표 테두리 색 — 바탕색과 있을랑 말랑하게 */
-  /* 구멍 모양을 그대로 따라가는 1px 테두리 (그림자를 번짐 없이 상하좌우로 1px씩) */
+  position: absolute; inset: 0; z-index: -1;
+  /* 구멍 모양을 그대로 따라가는 1px 테두리 (그림자를 번짐 없이 상하좌우로 1px씩) — 바탕 한 겹에만 걸려서 글씨는 안 건드려요 */
   filter: drop-shadow(1px 0 0 var(--stroke)) drop-shadow(-1px 0 0 var(--stroke)) drop-shadow(0 1px 0 var(--stroke)) drop-shadow(0 -1px 0 var(--stroke));
 }
-.stamp-body {
-  --r: 4px;                               /* 구멍 반지름 */
-  --s: 13px;                              /* 구멍 간격 */
-  padding: var(--sp-5) var(--sp-5) var(--sp-4); /* 우표 안쪽 여백 (위아래 / 양옆 / 아래) */
+.stamp-paper::before {
+  --r: 3px;                               /* 구멍 반지름 */
+  --s: 10px;                              /* 구멍 간격 */
+  content: ""; position: absolute; inset: 0;
   background: #f3f5f7;                    /* 우표 바탕색 (옅은 회색 + 살짝 푸른기) */
   /* 구멍 뚫기: 동그란 구멍을 격자로 깔고(1) 가장자리 띠만 남기고 안쪽은 꽉 채워요(2) → 가장자리에만 반원 구멍 */
   -webkit-mask:
@@ -52,35 +65,44 @@ body::before {
     radial-gradient(circle, #0000 var(--r), #000 calc(var(--r) + 0.5px)) calc(var(--s) / -2) calc(var(--s) / -2) / var(--s) var(--s) round,
     linear-gradient(#000 0 0) center / calc(100% - var(--r) * 2) calc(100% - var(--r) * 2) no-repeat;
 }
+.stamp-body { padding: var(--sp-3) var(--sp-3) var(--sp-2); } /* 우표 안쪽 여백 (위 / 양옆 / 아래) */
 .stamp-img img { display: block; width: 100%; height: auto; }
 .stamp-img.empty { aspect-ratio: 4 / 5; background: #f7f7f5; }
-/* 우표 아래쪽 글: 왼쪽에 제목 / 작가, 오른쪽 아래에 번호 */
+/* 우표 아래쪽 글: 왼쪽에 제목 / 작가, 오른쪽 아래에 번호 (우표가 작아서 아주 작게, 제목은 한 줄) */
 .stamp-caption {
-  display: grid; grid-template-columns: 1fr auto; column-gap: var(--sp-2);
-  margin-top: var(--sp-3);
-  font-family: var(--font-title); line-height: 1.35;
+  display: grid; grid-template-columns: 1fr auto; column-gap: var(--sp-1);
+  margin-top: var(--sp-2);
+  font-family: var(--font-title); line-height: 1.3;
 }
-.stamp-caption .t { grid-column: 1; font-size: var(--fs-2); font-weight: 600; color: var(--text); word-break: keep-all; }
-.stamp-caption .a { grid-column: 1; font-size: var(--fs-1); color: var(--sub); }
-.stamp-caption .n { grid-column: 2; grid-row: 1 / 3; align-self: end; font-family: var(--font); font-size: var(--fs-2); color: #b4b4b4; }
-.stamp-ornament { --s: 22px; position: absolute; right: calc(var(--sp-2) * -1); top: calc(var(--sp-2) * -1); width: 22px; height: 22px; z-index: 1; } /* 우표에 붙은 트리 장식 (구멍에 안 잘리게 우표 바깥에) */
+.stamp-caption .t { grid-column: 1; min-width: 0; font-size: 10px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stamp-caption .a { grid-column: 1; min-width: 0; font-size: 9px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stamp-caption .n { grid-column: 2; grid-row: 1 / 3; align-self: end; font-family: var(--font); font-size: var(--fs-1); color: #b4b4b4; }
+.stamp-ornament { --s: 18px; position: absolute; right: -7px; top: -7px; width: 18px; height: 18px; z-index: 3; } /* 우표에 붙은 트리 장식 (구멍에 안 잘리게 우표 바깥에) */
 .stamp-ornament .particle { left: 50%; top: 50%; }
-/* 소인 — 우표 오른쪽 아래에 걸쳐 찍힌 동그란 도장 (js/letter.js 의 postmarkSVG). 잉크처럼 살짝 비치고 기울어져요 */
-.postmark {
-  position: absolute; z-index: 2;
-  width: 42%; right: -24%; bottom: -12%;   /* 크기 · 위치 (우표 폭 기준) — 오른쪽 아래 번호 위에 걸쳐서, 사진·제목·작가는 안 가리게 */
-  transform: rotate(-14deg);
-  color: #8e949b;                           /* 잉크 색 */
-  opacity: 0.5;                             /* 흐리기 — 숫자가 작을수록 더 흐려요 */
-  mix-blend-mode: multiply;                 /* 사진 위에선 잉크처럼 섞여요 */
-  pointer-events: none;
-}
-.postmark text { font-family: "DM Mono", monospace; font-size: 8.6px; font-weight: 500; fill: currentColor; }
 
+/* 소인 · 물결 줄 — 잉크처럼 살짝 비치고(multiply) 기울어요 */
+.postmark, .cancel { position: absolute; z-index: 2; pointer-events: none; color: #7d848c; mix-blend-mode: multiply; }
+.postmark {
+  width: 56%; left: -30%; bottom: 26%;      /* 크기 · 위치 (우표 폭 기준) — 우표 왼쪽 가장자리에 걸쳐서 (제목은 안 가리게) */
+  transform: rotate(-12deg);
+  opacity: 0.6;                             /* 흐리기 — 숫자가 작을수록 더 흐려요 */
+}
+.postmark .pm-line { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.postmark text { font-family: "DM Mono", monospace; font-weight: 500; fill: currentColor; }
+.postmark .pm-ring { font-size: 8.4px; }
+.postmark .pm-day { font-size: 12px; }
+.postmark .pm-year { font-size: 10px; }
+/* 물결 줄: 소인 오른쪽으로 우표 위를 가로질러요 */
+.cancel {
+  width: 88%; height: 14%; left: 18%; bottom: 44%;
+  transform: rotate(-12deg); transform-origin: left center;
+  opacity: 0.4;
+}
+.cancel path { fill: none; stroke: currentColor; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 
 /* 사람이 쓴 글(이름·메시지)은 한글 띄어쓰기가 자연스럽게 전부 Pretendard */
 .letter .to, .letter .msg, .letter .from { font-family: var(--font-title); }
-.letter .to { margin-top: var(--sp-6); font-weight: 600; }
+.letter .to { margin-top: var(--sp-7); font-weight: 600; }
 .letter .msg { margin-top: var(--sp-2); white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
 .letter .from { margin-top: var(--sp-5); text-align: right; font-weight: 600; }
 

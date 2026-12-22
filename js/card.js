@@ -25,9 +25,10 @@ const decoded = d ? decodeCard(d) : null;
 // 제대로 된 카드인지 확인 — 링크가 잘리거나 일부만 복사되면 내용을 못 읽어요
 const isCard = c => c && typeof c === "object" && typeof c.m === "string";
 // 링크는 누구나 손으로 고칠 수 있어서, 받은 글은 글자로만 · 정해진 길이까지만 써요
-const clean = (v, max) => (typeof v === "string" ? v : "").slice(0, max);
+const clean = (v, max) => cutChars(typeof v === "string" ? v : "", max);
+const OLD_NAME_MAX = 20; // 이름 5글자 제한 전에 만든 카드도 이름이 안 잘리게 (받는 쪽만 넉넉히)
 const card = isCard(decoded)
-  ? { w: decoded.w, to: clean(decoded.to, CARD_LIMIT.name), from: clean(decoded.from, CARD_LIMIT.name), m: clean(decoded.m, CARD_LIMIT.message),
+  ? { w: decoded.w, to: clean(decoded.to, OLD_NAME_MAX), from: clean(decoded.from, OLD_NAME_MAX), m: clean(decoded.m, CARD_LIMIT.message),
       t: isISODate(decoded.t) ? decoded.t : "" } // 쓴 날짜 — 날짜 모양일 때만
   : (!d && isLocal ? DEMO_CARD : null);
 
@@ -45,8 +46,8 @@ function showCard(card) {
   page.innerHTML = `
     <div class="stage"></div>
     <nav class="after">
-      <a href="work.html?id=${wi + 1}">See the work <span class="chev" aria-hidden="true"></span></a>
-      <a href="send.html?w=${wi + 1}">Send your own card <span class="chev" aria-hidden="true"></span></a>
+      <a href="work.html?id=${wi + 1}">작품 보기 <span class="chev" aria-hidden="true"></span></a>
+      <a href="send.html?w=${wi + 1}">나도 카드 보내기 <span class="chev" aria-hidden="true"></span></a>
     </nav>`;
   page.querySelector(".stage").appendChild(letter.el);
   if (card !== DEMO_CARD) track("Card Opened", { work_no: wi + 1 });
@@ -64,6 +65,6 @@ function showBroken() {
       </div>
     </div>
     <nav class="after">
-      <a href="index.html">See the exhibition <span class="chev" aria-hidden="true"></span></a>
+      <a href="index.html">전시 보러 가기 <span class="chev" aria-hidden="true"></span></a>
     </nav>`;
 }

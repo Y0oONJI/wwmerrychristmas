@@ -29,42 +29,42 @@
   <script src="js/santa.js" defer></script>
   <script src="js/analytics.js"></script>
 
-  <!-- 카드 쓰기 — send.html?w=작품번호 로 열어요. 왼쪽에서 쓰면 오른쪽 편지에 바로 보여요 (js/send.js) -->
+  <!-- 카드 쓰기 — send.html?w=작품번호 로 열어요. 편지 모양 종이에 바로 써요 (js/send.js) -->
   <main class="send-page" id="sendPage">
     <section class="compose">
       <h1 class="work-name"></h1>
       <p class="work-artist"></p>
 
       <form id="cardForm" novalidate>
-        <!-- 휴대폰에서는 이 .paper 가 편지 모양이 돼서, 편지에 바로 써요 (위에 우표가 붙어요 — css/send.css) -->
+        <!-- 이 .paper 가 편지 모양이 돼서 편지에 바로 써요 (위에 전시 정보·우표가 붙어요 — css/send.css) -->
         <div class="paper">
           <div class="paper-head"></div>
           <label class="field f-to">
             <span>To.</span>
-            <input name="to" type="text" autocomplete="off" required placeholder="받는 사람 이름">
+            <input name="to" type="text" autocomplete="off" required placeholder="받는 사람 (5자까지)">
           </label>
           <label class="field f-msg">
-            <span><b>Message</b> <em class="count"></em></span>
+            <span><b>메시지</b> <em class="count"></em></span>
             <textarea name="m" rows="6" required placeholder="따뜻한 한마디를 적어주세요"></textarea>
           </label>
           <label class="field f-from">
             <span>From.</span>
-            <input name="from" type="text" autocomplete="off" required placeholder="보내는 사람 이름">
+            <input name="from" type="text" autocomplete="off" required placeholder="보내는 사람 (5자까지)">
           </label>
         </div>
-        <button class="make" type="submit" disabled>Make a card</button>
+        <button class="make" type="submit" disabled>카드 만들기</button>
       </form>
 
       <!-- 카드를 만들면 나와요 -->
       <div class="result" hidden>
-        <p class="done">Your card is ready</p>
+        <p class="done">카드가 완성됐어요</p>
         <p class="link"></p>
         <div class="actions">
-          <button class="copy" type="button">Copy link</button>
-          <button class="share" type="button" hidden>Share</button>
-          <a class="open" target="_blank" rel="noopener">Open the card <span class="chev" aria-hidden="true"></span></a>
+          <button class="copy" type="button">링크 복사</button>
+          <button class="share" type="button" hidden>공유하기</button>
+          <a class="open" target="_blank" rel="noopener">카드 열어보기 <span class="chev" aria-hidden="true"></span></a>
         </div>
-        <button class="edit" type="button"><span class="chev left" aria-hidden="true"></span> Edit</button>
+        <button class="edit" type="button"><span class="chev left" aria-hidden="true"></span> 다시 쓰기</button>
       </div>
     </section>
 

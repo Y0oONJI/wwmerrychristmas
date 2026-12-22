@@ -9,16 +9,35 @@ const POSTMARK = {
   ring: `THE MATERIALITY OF CHRISTMAS · ${SEAL_LABEL} ·\u00a0`, // 둘레 글자 (끝의 · 가 처음과 이어져요 — 끝 칸은 안 지워지는 띄어쓰기)
 };
 let postmarkCount = 0; // 한 페이지에 편지가 여러 장이어도 글자 길(id)이 겹치지 않게
+// 진짜 소인처럼: 바깥 테두리 · 둘레 글자 · 안쪽 테두리 · 가운데 날짜(쓴 날). 날짜는 fill() 이 채워요
 function postmarkSVG() {
-  const R = 38, C = 2 * Math.PI * R; // 글자가 도는 원 (반지름 · 둘레)
+  const R = 37, C = 2 * Math.PI * R; // 글자가 도는 원 (반지름 · 둘레)
   const id = `pm-ring-${++postmarkCount}`;
   return `
     <svg class="postmark" viewBox="0 0 100 100" aria-hidden="true">
       <defs><path id="${id}" d="M50 ${50 - R} a${R} ${R} 0 1 1 0 ${R * 2} a${R} ${R} 0 1 1 0 ${-R * 2}"/></defs>
-      <text><textPath href="#${id}" textLength="${C.toFixed(1)}" lengthAdjust="spacing">${POSTMARK.ring}</textPath></text>
+      <circle class="pm-line" cx="50" cy="50" r="47"/>
+      <circle class="pm-line" cx="50" cy="50" r="29"/>
+      <text class="pm-ring"><textPath href="#${id}" textLength="${C.toFixed(1)}" lengthAdjust="spacing">${POSTMARK.ring}</textPath></text>
+      <text class="pm-day" x="50" y="47" text-anchor="middle"></text>
+      <text class="pm-year" x="50" y="61" text-anchor="middle"></text>
     </svg>`;
 }
-const CARD_LIMIT = { name: 20, message: 200 }; // 이름·메시지 최대 글자 수
+// 소인 옆으로 길게 그어지는 물결 줄 (우표를 '썼다'는 표시 — 진짜 우편물처럼)
+function cancelSVG() {
+  const lines = [8, 18, 28, 38, 48].map(y => {
+    let d = `M0 ${y}`;
+    for (let x = 0; x < 200; x += 20) d += ` q5 -4 10 0 t10 0`;
+    return `<path d="${d}"/>`;
+  }).join("");
+  return `<svg class="cancel" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`;
+}
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const CARD_LIMIT = { name: 5, message: 200 }; // 이름·메시지 최대 글자 수 (이름은 편지 한 줄에 딱 맞게 5글자)
+
+// 글자 수 세기·자르기 — 보내는 쪽과 받는 쪽이 똑같이 '눈에 보이는 글자' 단위로 (이모지도 한 글자, 반쪽으로 안 잘려요)
+const charCount = text => [...text].length;
+const cutChars = (text, max) => { const chars = [...text]; return chars.length > max ? chars.slice(0, max).join("") : text; };
 
 // 링크 안의 글자 ↔ 카드 내용 바꾸기 (한글도 깨지지 않게)
 // 카드 내용 = { w: 작품 번호, to: 받는 사람, from: 보내는 사람, m: 메시지, t: 쓴 날짜 "2026-12-21" }
@@ -40,7 +59,11 @@ const todayISO = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-const isISODate = t => typeof t === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t);
+// 날짜 모양 + 있을 수 있는 달·일인지까지 (링크를 손으로 고쳐 "2026-13-40" 같은 게 들어와도 소인이 깨지지 않게)
+const isISODate = t => {
+  const m = typeof t === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+  return !!m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31;
+};
 const formatDate = t => (isISODate(t) ? t.replace(/-/g, ". ") : "");
 
 // 작품 번호(1부터) → 0부터 세는 순서 (이상한 번호면 1번으로)
@@ -56,16 +79,23 @@ function buildLetter(wi) {
   const el = document.createElement("article");
   el.className = "letter";
   // 우표: 가장자리 구멍 + 미색 회색 바탕 안에 작품 사진 → 제목 · 작가 + 오른쪽 아래 번호 (모양은 css/card.css 의 .stamp-body)
+  // 위쪽: 왼쪽엔 엽서처럼 전시 정보 · 쓴 날짜, 오른쪽 구석엔 우표가 살짝 기울어 붙어 있고 소인 · 물결 줄이 찍혀요
   el.innerHTML = `
-    <p class="letter-date"></p>
-    <figure class="stamp">
-      <div class="stamp-edge"><div class="stamp-body">
-        <div class="stamp-img"></div>
-        <figcaption class="stamp-caption"><span class="t"></span><span class="a"></span><span class="n"></span></figcaption>
-      </div></div>
-      <span class="stamp-ornament"></span>
-      ${postmarkSVG()}
-    </figure>
+    <header class="letter-head">
+      <div class="letter-info">
+        <p class="li-title">The Materiality<br>of Christmas</p>
+        <p class="li-meta"><span class="li-no"></span><span class="letter-date"></span></p>
+      </div>
+      <figure class="stamp">
+        <div class="stamp-edge"><span class="stamp-paper" aria-hidden="true"></span><div class="stamp-body">
+          <div class="stamp-img"></div>
+          <figcaption class="stamp-caption"><span class="t"></span><span class="a"></span><span class="n"></span></figcaption>
+        </div></div>
+        <span class="stamp-ornament"></span>
+        ${cancelSVG()}
+        ${postmarkSVG()}
+      </figure>
+    </header>
     <p class="to"></p>
     <p class="msg"></p>
     <p class="from"></p>`;
@@ -74,6 +104,7 @@ function buildLetter(wi) {
   $(".stamp-caption .t").textContent = work.title;
   $(".stamp-caption .a").textContent = work.artist;
   $(".stamp-caption .n").textContent = String(wi + 1).padStart(2, "0");
+  $(".li-no").textContent = `No. ${String(wi + 1).padStart(2, "0")}`;
   const ornament = makeOrnamentShape(wi); // 트리에 달린 것과 같은 장식
   $(".stamp-ornament").appendChild(ornament);
 
@@ -85,11 +116,17 @@ function buildLetter(wi) {
     $(".stamp-img").appendChild(img);
   } else $(".stamp-img").classList.add("empty");
 
+  // 채울 칸을 미리 잡아둬요 — 휴대폰 쓰기 화면은 편지 위쪽만 떼어 다른 곳에 붙여서, 나중에 찾으면 못 찾아요
+  const box = { date: $(".letter-date"), day: $(".pm-day"), year: $(".pm-year"), to: $(".to"), msg: $(".msg"), from: $(".from") };
   const fill = ({ to, m, from, t }) => {
-    $(".letter-date").textContent = formatDate(t); // 쓴 날짜 (예전 카드엔 없어서 빈 칸)
-    $(".to").textContent = `To. ${to || "you"},`;
-    $(".msg").textContent = m || "";
-    $(".from").textContent = `From. ${from || "someone"}`;
+    box.date.textContent = formatDate(t); // 쓴 날짜 (예전 카드엔 없어서 빈 칸)
+    // 소인 가운데: "22 DEC" / "2026" (날짜가 없는 예전 카드는 X-MAS)
+    const [y, mo, d] = isISODate(t) ? t.split("-") : [];
+    box.day.textContent = y ? `${+d} ${MONTHS[+mo - 1]}` : "X-MAS";
+    box.year.textContent = y || "";
+    box.to.textContent = `To. ${to || "you"},`;
+    box.msg.textContent = m || "";
+    box.from.textContent = `From. ${from || "someone"}`;
   };
   return { el, fill, ornament };
 }

@@ -1,6 +1,6 @@
 // ── 카드 쓰기 페이지(send.html) ──
-// send.html?w=작품번호 로 열어요. 받은 카드의 "Send your own card"도 같은 작품의 빈 쓰기 화면으로 와요.
-// 쓰는 대로 오른쪽 편지에 바로 보이고, "Make a card"를 누르면 카드 링크가 만들어져요.
+// send.html?w=작품번호 로 열어요. 받은 카드의 "나도 카드 보내기"도 같은 작품의 빈 쓰기 화면으로 와요.
+// 편지 모양 종이에 바로 쓰고, "카드 만들기"를 누르면 카드 링크와 완성된 편지가 나와요.
 
 const params = new URLSearchParams(location.search);
 const wi = workIndex(params.get("w"));
@@ -15,37 +15,43 @@ document.title = `Send “${works[wi].title}” — The Materiality of Christmas
 document.querySelector(".work-name").textContent = works[wi].title;
 document.querySelector(".work-artist").textContent = works[wi].artist;
 
+// 예전 답장 링크(?to=이름 / #to=이름)로 들어오면 이름은 안 쓰고 주소에서만 지워요 (주소창·방문 기록에 이름이 남지 않게)
+if (params.has("to") || /(^|&)to=/.test(location.hash.slice(1))) {
+  params.delete("to");
+  history.replaceState(null, "", location.pathname + (String(params) ? `?${params}` : ""));
+}
+
 // 글자 수 제한
-form.to.maxLength = form.from.maxLength = CARD_LIMIT.name;
-form.m.maxLength = CARD_LIMIT.message;
+// 입력 칸의 maxLength 는 이모지를 두 글자로 세서 안 써요 — 대신 눈에 보이는 글자 수로 넘친 만큼 잘라요.
+// 한글을 조합하는 중(ㅎ→하→한)에는 자르면 입력이 꼬여서, 조합이 끝난 뒤에 잘라요
+const limits = [[form.to, CARD_LIMIT.name], [form.from, CARD_LIMIT.name], [form.m, CARD_LIMIT.message]];
+function enforceLimits() {
+  for (const [field, max] of limits) if (charCount(field.value) > max) field.value = cutChars(field.value, max);
+}
 
 // 미리보기 편지
 const letter = buildLetter(wi);
 document.querySelector(".preview").appendChild(letter.el);
 
-// 휴대폰: 편지에 바로 쓰는 화면 — 쓰는 칸 위에 같은 우표를 붙여요 (컴퓨터에서는 CSS로 숨겨져 있어요)
+// 편지에 바로 쓰는 화면 — 쓰는 칸 위에 전시 정보·우표를 붙여요
 // 편지에 찍히는 쓴 날짜 — 페이지를 연 날이 아니라 '지금' 날짜 (밤 12시를 넘겨 쓰면 다음 날로)
 const head = buildLetter(wi);
-const headDate = head.el.querySelector(".letter-date");
-document.querySelector(".paper-head").append(headDate, head.el.querySelector(".stamp"));
-const phone = matchMedia("(max-width: 800px)");
-// 휴대폰에서는 메시지 칸이 쓴 만큼 늘어나요 (스크롤 안 생기게)
+document.querySelector(".paper-head").append(head.el.querySelector(".letter-head")); // 편지 위쪽(전시 정보 · 우표)만 옮겨 붙여요
+// 메시지 칸이 쓴 만큼 늘어나요 (스크롤 안 생기게)
 function autosize() {
-  if (!phone.matches) { form.m.style.height = ""; return; }
   const y = scrollY; // 잠깐 줄이는 사이 페이지가 짧아지면 화면이 위로 튀어서, 스크롤 위치를 기억해 뒀다가
   form.m.style.height = "0px"; // 한 번 줄였다가 글 높이만큼 다시 늘려요 (최소 높이는 CSS)
   form.m.style.height = `${form.m.scrollHeight + form.m.offsetHeight - form.m.clientHeight}px`; // + 밑줄 두께
   if (scrollY !== y) scrollTo(0, y); // 제자리로
 }
-// 화면 크기가 바뀌면 다시 (옛날 아이폰 사파리는 addEventListener 가 없어서 addListener 로)
-if (phone.addEventListener) phone.addEventListener("change", autosize); else phone.addListener(autosize);
 // 폰을 가로·세로로 돌리면 한 줄에 들어가는 글자가 달라져서 다시 맞춰요 (주소창이 들어갔다 나올 때는 폭이 그대로라 안 해요)
 let lastW = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; autosize(); } });
+// 한글 글꼴은 쓰는 글자에 따라 조금씩 늦게 불러와져요 → 다 오면 줄바꿈이 달라질 수 있어서 다시 맞춰요
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", autosize);
 
-// 글자 수 제한까지만 — 아이폰 한글 입력은 가끔 한 글자 넘쳐서, 받는 쪽에서 잘리기 전에 여기서 맞춰요
-// (글자 단위로 잘라서 이모지가 반쪽 나지 않게)
-function cut(text, max) { const chars = [...text]; return chars.length > max ? chars.slice(0, max).join("") : text; }
+// 글자 수 제한까지만 — 아이폰 한글 입력은 가끔 한 글자 넘쳐서, 받는 쪽에서 잘리기 전에 여기서 맞춰요 (cutChars: js/letter.js)
+const cut = cutChars;
 let date = todayISO(); // 편지에 보이는 날짜 = 카드에 저장되는 날짜 (만들 때 한 번 더 맞춰요)
 const values = () => ({
   to: cut(form.to.value.trim(), CARD_LIMIT.name),
@@ -57,13 +63,16 @@ function update() {
   date = todayISO();
   const v = values();
   letter.fill(v);
-  headDate.textContent = formatDate(v.t);
-  count.textContent = `${form.m.value.length} / ${CARD_LIMIT.message}`;
+  head.fill(v);                     // 편지 위쪽(전시 정보 · 우표)의 날짜 · 소인 날짜
+  count.textContent = `${charCount(v.m)} / ${CARD_LIMIT.message}`; // 실제로 보내지는 글자 수
   makeBtn.disabled = !(v.to && v.m && v.from); // 세 칸 다 써야 만들 수 있어요
   autosize();
 }
-form.addEventListener("input", update);
+form.addEventListener("input", e => { if (!e.isComposing) enforceLimits(); update(); });
+form.addEventListener("compositionend", () => { enforceLimits(); update(); });
 update();
+// 쓰다가 자리를 비웠다 돌아오면(밤 12시를 넘겼을 수도) 날짜를 다시 맞춰요
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !form.hidden) update(); });
 
 // 카드 만들기 → 링크
 let cardUrl = "";
@@ -78,13 +87,28 @@ form.addEventListener("submit", e => {
   result.querySelector(".open").href = cardUrl;
   form.hidden = true;
   result.hidden = false;
-  page.classList.add("made"); // 휴대폰: 다 만들면 완성된 편지를 보여줘요
+  page.classList.add("made"); // 다 만들면 완성된 편지를 보여줘요
   track("Card Made", { work_no: wi + 1 });
 });
 result.querySelector(".edit").addEventListener("click", () => { result.hidden = true; form.hidden = false; page.classList.remove("made"); autosize(); });
 
 // 링크 복사
 const copyBtn = result.querySelector(".copy");
+const COPY_LABEL = "링크 복사";
+let copyTimer = 0;
+function setCopyLabel(text) { // 잠깐 바꿨다가 2초 뒤 원래대로 (연달아 눌러도 마지막 것 기준으로)
+  copyBtn.textContent = text;
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => { copyBtn.textContent = COPY_LABEL; }, 2000);
+}
+// 복사가 막혔을 때: 링크를 끝까지 다 보여주고 선택해 둬요 → 길게 눌러 직접 복사
+function showLinkToCopy() {
+  linkBox.classList.add("full");
+  const range = document.createRange();
+  range.selectNodeContents(linkBox);
+  getSelection().removeAllRanges(); getSelection().addRange(range);
+  setCopyLabel("링크를 길게 눌러 복사해 주세요");
+}
 // 예전 방식 복사 — 새 방식(clipboard)이 막힌 앱 안 브라우저(카톡·인스타 등)용
 function oldCopy(text) {
   const ta = document.createElement("textarea");
@@ -100,16 +124,8 @@ function oldCopy(text) {
 async function copyLink() {
   let ok = false;
   try { await navigator.clipboard.writeText(cardUrl); ok = true; } catch { ok = oldCopy(cardUrl); }
-  if (ok) copyBtn.textContent = "Copied!";
-  else {
-    // 둘 다 막혔을 때: 링크를 끝까지 다 보여주고 선택해 둬요 → 길게 눌러 직접 복사
-    linkBox.classList.add("full");
-    const range = document.createRange();
-    range.selectNodeContents(linkBox);
-    getSelection().removeAllRanges(); getSelection().addRange(range);
-    copyBtn.textContent = "Selected — copy it";
-  }
-  setTimeout(() => { copyBtn.textContent = "Copy link"; }, 2000);
+  if (ok) setCopyLabel("복사했어요!");
+  else showLinkToCopy();
 }
 copyBtn.addEventListener("click", () => {
   copyLink();
@@ -121,8 +137,13 @@ const shareBtn = result.querySelector(".share");
 if (navigator.share) {
   shareBtn.hidden = false;
   shareBtn.addEventListener("click", () => {
-    navigator.share({ title: "A card for you", text: `To. ${values().to} — a Christmas card is waiting for you.`, url: cardUrl })
-      .catch(err => { if (!err || err.name !== "AbortError") copyLink(); }); // 직접 취소한 게 아니라 실패했으면 → 링크 복사로
-    track("Card Shared", { work_no: wi + 1 });
+    navigator.share({ title: "크리스마스 카드가 도착했어요", text: `To. ${values().to} — 크리스마스 카드가 도착했어요.`, url: cardUrl })
+      .then(() => track("Card Shared", { work_no: wi + 1 }))          // 실제로 공유했을 때만 기록
+      .catch(err => {
+        // 직접 취소(AbortError)했거나 공유 창이 이미 열려 있으면(InvalidStateError) 그냥 둬요.
+        // 그 밖의 실패는 자동 복사가 막혀 있어서(누른 순간이 지나서) 바로 링크를 펼쳐 보여줘요
+        if (err && (err.name === "AbortError" || err.name === "InvalidStateError")) return;
+        showLinkToCopy();
+      });
   });
 }
