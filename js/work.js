@@ -19,11 +19,15 @@ if (!w) {
   // 작품 웹사이트 (http·https 주소만 — 이상한 주소면 버튼을 안 만들어요)
   let site = null;
   try { const u = new URL(String(w.site ?? "").trim()); if (u.protocol === "https:" || u.protocol === "http:") site = u.href; } catch {}
-  // 영상이 있으면 첫 이미지는 썸네일 — 영상 재생 전 화면(poster)으로 쓰고, 아래 이미지 목록에서는 빼요
-  const media = w.video
-    ? [`<video src="${esc(w.video)}" poster="${esc(w.images[0] || "")}" controls playsinline preload="none"></video>`,
-       ...w.images.slice(1).map(src => `<img src="${esc(src)}" alt="${esc(w.title)}">`)]
-    : w.images.map(src => `<img src="${esc(src)}" alt="${esc(w.title)}">`);
+  // 영상이 있으면 맨 위에 영상, 그 아래에 이미지들. 재생 전 화면은 영상 첫 장면
+  // (#t=0.001 — 아이폰 사파리도 첫 장면을 그려두게. poster 를 따로 적으면 그 그림으로)
+  // 목록·카드·공유 이미지는 늘 images 의 첫 장을 써요
+  const media = [
+    ...(w.video ? [w.poster
+      ? `<video src="${esc(w.video)}" poster="${esc(w.poster)}" controls playsinline preload="none"></video>`
+      : `<video src="${esc(w.video)}#t=0.001" controls playsinline preload="metadata"></video>`] : []),
+    ...w.images.map(src => `<img src="${esc(src)}" alt="${esc(w.title)}">`),
+  ];
   root.className = "detail";
   root.innerHTML = `
     <section class="text">
