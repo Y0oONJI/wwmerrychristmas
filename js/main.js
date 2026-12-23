@@ -105,7 +105,7 @@ hero.appendChild(tip);
 function showTip(o) {
   const w = works[o.i];
   tip.innerHTML = `
-    ${w.images[0] ? `<img src="${esc(w.images[0])}" alt="">` : ""}
+    ${thumbOf(w) ? `<img src="${esc(thumbOf(w))}" alt="">` : ""}
     <div class="tip-text"><span class="no">No. ${String(o.i + 1).padStart(2, "0")}</span><b>${esc(w.title)}</b><span>${esc(w.artist)}</span></div>`;
   const x = parseFloat(o.el.style.left), y = parseFloat(o.el.style.top);
   const right = x < hero.clientWidth - 260;              // 오른쪽에 자리가 없으면 왼쪽에
@@ -201,7 +201,7 @@ works.forEach((w, i) => {
   const corner = ["tl", "tr", "bl", "br"][Math.floor(r() * 4)]; // 장식이 붙는 모서리
   card.innerHTML = `
     <div class="paper">
-      ${w.images[0] ? `<img src="${esc(w.images[0])}" alt="${esc(w.title)}" loading="lazy">` : `<div class="placeholder"></div>`}
+      ${thumbOf(w) ? `<img src="${esc(thumbOf(w))}" alt="${esc(w.title)}" loading="lazy">` : `<div class="placeholder"></div>`}
       <span class="confetti ${corner}"></span>
     </div>
     <div class="caption${capRight ? " right" : ""}">

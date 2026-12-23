@@ -187,7 +187,7 @@ async function drawShareImage(wi) {
     document.fonts.load(`500 30px ${MONO}`), document.fonts.load(`400 26px ${MONO}`), document.fonts.load(`400 40px ${MONO}`), document.fonts.load(`500 30px ${MONO}`, POSTMARK.ring),
     document.fonts.load(GLASS_FONT, GLASS_LINES.top + GLASS_LINES.bottom), document.fonts.load(`600 46px ${SANS}`, work.title), document.fonts.load(`400 30px ${SANS}`, work.artist), document.fonts.load(`400 26px ${SANS}`, `© ${work.artist}. All rights reserved.`),
   ]).catch(() => {});
-  const img = work.images[0] ? await loadImage(work.images[0]).catch(() => null) : null;
+  const img = thumbOf(work) ? await loadImage(thumbOf(work)).catch(() => null) : null;
   const tree = await loadImage(TREE_SRC).catch(() => null);
 
   drawShareBackdrop(ctx, W, H, tree); // 메인 표지처럼 화려한 배경

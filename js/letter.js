@@ -119,9 +119,9 @@ function buildLetter(wi) {
   $(".stamp-ornament").appendChild(ornament);
 
   // 작품 사진은 원래 비율 그대로 (없으면 빈 칸)
-  if (work.images[0]) {
+  if (thumbOf(work)) {
     const img = new Image();
-    img.src = work.images[0];
+    img.src = thumbOf(work);
     img.alt = work.title;
     $(".stamp-img").appendChild(img);
   } else $(".stamp-img").classList.add("empty");

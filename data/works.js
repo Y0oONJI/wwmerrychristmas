@@ -10,6 +10,7 @@
 // video: (선택) 영상 파일 — assets/videos/ 에 '작품번호.mp4' 로 (예: "assets/videos/05.mp4"). 상세 페이지 맨 위에서 재생되고, 이미지는 그 아래에 나와요.
 //        목록·카드·공유 이미지에는 영상 대신 images 의 첫 장이 쓰여요
 // poster: (선택) 영상 재생 전 화면(썸네일) 그림 — 비우면 영상 첫 장면
+// thumb: (선택) 목록·카드·공유에 쓸 대표 이미지 — 비우면 images 의 첫 장. 상세 페이지 순서와 대표 이미지를 따로 정하고 싶을 때
 // images: 이미지 파일들 (assets/images/works/ 에 '작품번호-순서.jpg' 로 — 예: 03-2.jpg = 3번 작품 두 번째 장) — 첫 번째가 목록 카드에 나오고, 상세 페이지에는 전부 나와요. 비워두면 빈 칸.
 // ⚠️ 순서를 바꾸지 마세요 — 카드 링크가 작품 번호(순서)로 작품을 찾아요. 새 작품은 맨 뒤에 추가해요.
 // 출처: 작품 제출 응답 시트 (제출 순서대로)
@@ -77,7 +78,7 @@ const works = [
     instagram: "__ojiwon",
     color: "#D2F477",
     description: "예수님 생일카드 a.k.a. 크리스마스 카드를 제작하였습니다. 트리 같기도, 생일고깔모자 같기도 한 삼각형의 카드는 꼭꼭 눌러접으면 편지봉투 모양으로 만들 수 있습니다.",
-    images: ["assets/images/works/07-3.png", "assets/images/works/07-1.png", "assets/images/works/07-2.png"]
+    images: ["assets/images/works/07-1.png", "assets/images/works/07-2.png", "assets/images/works/07-3.png"]
   },
   // 08
   {
@@ -118,3 +119,6 @@ const works = [
     images: ["assets/images/works/11-2.jpg", "assets/images/works/11-3.jpg", "assets/images/works/11-1.jpg"],
   },
 ];
+
+// 대표 이미지 (목록·카드 우표·공유 이미지) — thumb 가 있으면 그것, 없으면 images 첫 장
+const thumbOf = w => w.thumb || (w.images && w.images[0]) || "";
