@@ -13,6 +13,7 @@ if (!w) {
   document.title = `${w.title} — The Materiality of Christmas`;
   const prev = id > 1 ? `<a href="work.html?id=${id - 1}" aria-label="Previous work"><span class="chev left" aria-hidden="true"></span></a>` : `<span></span>`;
   const next = id < works.length ? `<a href="work.html?id=${id + 1}" aria-label="Next work"><span class="chev" aria-hidden="true"></span></a>` : `<span></span>`;
+  const handle = String(w.instagram ?? "").trim().replace(/^@+/, ""); // 작가 인스타 계정 (data/works.js — 없으면 안 보여요)
   root.className = "detail";
   root.innerHTML = `
     <section class="text">
@@ -21,6 +22,7 @@ if (!w) {
         <div class="body">
           <h1 class="title">${esc(w.title)}</h1>
           <p class="artist">${esc(w.artist)}</p>
+          ${handle ? `<p class="artist-handle">@${esc(handle)}</p>` : ""}
           <p class="desc">${esc(w.description)}</p>
           <div class="actions">
             <a class="send-btn" href="send.html?w=${id}">카드 보내기</a>

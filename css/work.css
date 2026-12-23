@@ -27,6 +27,7 @@ body { background: var(--bg); display: flex; flex-direction: column; min-height:
 .detail .body { padding: var(--sp-5) var(--gutter) var(--sp-7); }
 .detail .title { font-family: var(--font-title); font-size: var(--fs-5); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; word-break: keep-all; }
 .detail .artist { margin-top: var(--sp-3); font-family: var(--font-title); font-size: var(--fs-3); }
+.detail .artist-handle { margin-top: var(--sp-2); font-size: var(--fs-2); color: var(--sub); word-break: break-all; } /* 작가 인스타 계정 */
 .detail .desc { margin-top: var(--sp-7); font-family: var(--font-title); font-size: var(--fs-3); line-height: 1.8; white-space: pre-line; word-break: keep-all; } /* 한글은 단어 단위로 줄바꿈 */
 /* 카드 보내기 · 공유 버튼 */
 .detail .actions { margin-top: var(--sp-7); display: flex; gap: var(--sp-2); }
