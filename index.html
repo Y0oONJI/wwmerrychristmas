@@ -48,6 +48,11 @@
   <div class="santa-count" id="santaCount"> <!-- 화면 왼쪽 끝에서 나온 산타 손 위에 "N명의 산타가 다녀갔어요!" (js/santa.js) -->
     <p class="santa-msg" aria-live="polite"><span class="pill"><b class="num"></b>의 산타가</span><span class="box">다녀갔어요!</span></p>
     <img src="assets/images/santa-hand.png" alt="" aria-hidden="true">
+    <!-- 팔 아래 선을 따라 휘어지는 안내 글자 (좌표는 손 사진 320×249 기준 — 손 크기가 바뀌면 같이 따라가요) -->
+    <svg class="arm-text" viewBox="0 0 320 249" aria-hidden="true">
+      <path id="armLine" d="M 44 252 C 80 255, 106 252, 128 243 C 168 223, 214 204, 258 144" fill="none" />
+      <text><textPath href="#armLine">PC 화면에 최적화되어 있어요!</textPath></text>
+    </svg>
   </div>
 
 

@@ -50,6 +50,7 @@
 .result { margin-top: var(--sp-6); }
 .result .done { font-size: var(--fs-3); font-weight: 500; }
 .result .how { margin-top: var(--sp-2); font-family: var(--font-title); font-size: var(--fs-3); line-height: 1.6; color: #737373; word-break: keep-all; } /* 사용법 안내 — 트리 배경 위에서도 읽히게 조금 진하게 */
+.result .warn { margin-top: var(--sp-2); font-family: var(--font-title); font-size: var(--fs-2); line-height: 1.6; color: #737373; word-break: keep-all; } /* 링크를 꼭 저장하라는 주의 */
 .result .link {
   margin-top: var(--sp-4); padding: var(--sp-3);
   font-size: var(--fs-1); line-height: 1.5; color: var(--sub);

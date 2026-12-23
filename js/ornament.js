@@ -34,9 +34,11 @@ function makeOrnamentShape(i) {
   const picked = ornamentColors(works[i]);
   const outer = picked[0] || pickR(ORNAMENT.colors);
   const el = document.createElement("span");
-  const fixed = ORNAMENT_SHAPES.includes(works[i].shape) ? works[i].shape : null; // 작가가 모양을 정했으면 (예: "circle" → 전부 동그라미)
+  // shape: ["square", "circle"] 처럼 여러 개면 겹마다 따로 (바깥부터 차례로)
+  const shapes = [].concat(works[i].shape || []);
+  const fixed = shapes.length === 1 && ORNAMENT_SHAPES.includes(shapes[0]) ? shapes[0] : null; // 작가가 모양을 정했으면 안쪽 겹까지 전부 그 모양 (예: "circle" → 전부 동그라미, "diamond" → 마름모 안에 마름모)
   const rolled = pickR(ORNAMENT_SHAPES);
-  el.className = `particle p-${fixed || rolled}`;
+  el.className = `particle p-${fixed || (ORNAMENT_SHAPES.includes(shapes[0]) ? shapes[0] : rolled)}`;
   el.style.setProperty("--c", outer);
   const nest = r() < ORNAMENT.nested;                     // 주사위는 늘 같은 순서로 굴려요 (색을 바꿔도 모양은 그대로)
   let shape = r() < 0.6 ? "circle" : "square";
@@ -47,7 +49,8 @@ function makeOrnamentShape(i) {
   let parent = el;
   inners.forEach((c, j) => {
     const inner = document.createElement("span");
-    inner.className = `particle-in p-${fixed === "circle" ? "circle" : shape}`;
+    const own = shapes[j + 1] === "circle" ? "circle" : shapes[j + 1] ? "square" : null; // 이 겹의 모양을 정했으면 (마름모 안의 네모 = 마름모)
+    inner.className = `particle-in p-${own || (fixed ? (fixed === "circle" ? "circle" : "square") : shape)}`; // 모양을 정했으면 안쪽도 같은 모양 (마름모 안의 네모 = 같이 돌아가서 마름모)
     inner.style.setProperty("--c", c);
     inner.style.setProperty("--k", inners.length > 1 ? (j === 0 ? "0.7" : "0.6") : k); // 바깥 대비 크기
     parent.appendChild(inner);

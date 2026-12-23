@@ -2,7 +2,7 @@
 // title: 제목 / artist: 작가 / medium: 재료·형식 (목록에 작게, 비워도 돼요) / description: 상세 페이지 설명 (줄바꿈은 \n)
 // color: (선택) 트리 장식 색 — 비워두면 자동. 한 색 "#d1495b" / 여러 색 ["#a", "#b", "#c"] → 바깥 도형 안에 작은 도형이 겹겹이
 //        (앞에 적은 색이 바깥 = 가장 넓게 보여요)
-// shape: (선택) 장식 모양을 정하고 싶을 때 "circle"(전부 동그라미) / "square" / "diamond" — 비우면 자동
+// shape: (선택) 장식 모양을 정하고 싶을 때 "circle"(전부 동그라미) / "square" / "diamond" — 비우면 자동. 겹마다 따로면 ["square", "circle"] (바깥부터)
 // instagram: (선택) 작가 인스타 계정 — 계정 이름만 (예: instagram: "kim.sky") → 작품 상세 페이지 작가 이름 아래에 "@kim.sky" 로 나와요.
 //            @ 를 붙여도, 인스타 주소를 통째로 넣어도 괜찮아요. 여러 개면 ["a", "b"]. 비워두면 이름만 나와요. (링크는 아니고 글자로만)
 // site: (선택) 작품이 웹사이트일 때 — 바깥 주소("https://…") 또는 받은 HTML 을 sites/작품번호/index.html 로 넣고 "sites/05/index.html" 처럼 (파일 이름까지 — VS Code 미리보기에서도 보이게).
@@ -40,7 +40,7 @@ const works = [
     artist: "유진",
     instagram: "yooujinn__",
     color: "#44224c",
-    description: "사랑과 축복을 전하는 말'을 키 메시지로, 한 해의 마무리와 새로운 해의 시작을 축복하는 길상 기프트를 기획했습니다. 장수, 부귀, 다산, 평안 등 인간의 간절한 바람을 담은 한국의 길상무늬를 현대적으로 재해석하여 그래픽을 개발했습니다. 오래도록 건강하게 살며 복을 누리기를 바라는 마음을 담은 ‘수복(壽福)’과 복을 불러온다는 의미를 지닌 엽전의 형태를 주요 그래픽 모티브로 활용했습니다.\n길상을 일상 어디에서나 함께할 수 있는 실용적인 노트에 담아냈습니다.\n사랑하는 사람에게 오래도록 간직할 염원과 축복을 선물하세요.",
+    description: "‘사랑과 축복을 전하는 말’을 키 메시지로, 한 해의 마무리와 새로운 해의 시작을 축복하는 길상 기프트를 기획했습니다. 장수, 부귀, 다산, 평안 등 인간의 간절한 바람을 담은 한국의 길상무늬를 현대적으로 재해석하여 그래픽을 개발했습니다. 오래도록 건강하게 살며 복을 누리기를 바라는 마음을 담은 ‘수복(壽福)’과 복을 불러온다는 의미를 지닌 엽전의 형태를 주요 그래픽 모티브로 활용했습니다.\n길상을 일상 어디에서나 함께할 수 있는 실용적인 노트에 담아냈습니다.\n사랑하는 사람에게 오래도록 간직할 염원과 축복을 선물하세요.",
     images: ["assets/images/works/03-2.jpg", "assets/images/works/03-1.jpg", "assets/images/works/03-3.jpg", "assets/images/works/03-4.jpg", "assets/images/works/03-5.jpg"]
   },
   // 04
@@ -97,5 +97,24 @@ const works = [
     color: "#b8bcc2",
     description: "크리스마스는 흔히 기쁨과 행복으로 표현되지만, 모든 사람이 크리스마스에 긍정적인 감정만을 느끼는 것은 아닙니다. 누군가에게는 희망과 기쁨이, 또 다른 누군가에게는 그리움이나 외로움, 공허함과 불안이 함께하는 날일 수 있습니다.\n\n이러한 다양한 감정이 물리적인 형태를 가진다면 어떤 모습일지 상상하며, 여섯 가지 감정을 각각의 결정으로 시각화했습니다. 감정의 특성을 결정의 형태와 구조에 반영하고, 질량과 경도, 투명도 등의 가상 물성을 부여하여 오래된 결정학 도감과 연구 기록의 형식으로 표현했습니다.\n\n긍정적인 감정뿐만 아니라 부정적인 감정 역시 저마다의 형태와 아름다움을 지니고 있으며, 크리스마스를 이루는 자연스러운 감정의 일부라는 이야기를 담고자 했습니다.",
     images: ["assets/images/works/09-1.png", "assets/images/works/09-2.png"]
+  },
+  // 10
+  {
+    title: "Please Put the Gift in Here!",
+    artist: "OiN0oJY",
+    color: ["#AEDBCD", "#FFF0A8"], // 바깥 민트(선물 넣는 주머니) · 안쪽 밝은 노랑
+    shape: ["square", "circle"],   // 민트 네모 안에 노랑 동그라미
+    description: "트리, 리스, 굴뚝은 크리스마스를 대표하는 모티프입니다. 이 세 가지 요소를 익살스럽게 표현했습니다. 그중에서도 요즘은 보기 어려운 굴뚝에 집중해, 굴뚝이 막혀 선물을 두고 가지 못한 산타가 메모를 남긴 재미있는 상황을 그렸습니다.\n\n크리스마스에는 무엇이든 선물이 될 수 있습니다. Joy, Happiness, Pleasure, etc.\n어떤 선물이든 굴뚝으로 넣어 주세요!",
+    images: ["assets/images/works/10-1.jpg", "assets/images/works/10-3.jpg", "assets/images/works/10-2.jpg", "assets/images/works/10-4.jpg", "assets/images/works/10-5.jpg"], // 10-1 = 썸네일, 2·3번째 순서 바꿈
+  },
+  // 11 — 설명 순서대로 Pattern(11-2) / Stitch(11-3) / Crayon(11-1)
+  {
+    title: "Three Textures of Christmas",
+    artist: "은영",
+    color: ["#F4A6BA", "#719BC3"], // 바깥 밝은 핑크(크레용 트리) · 안쪽 파랑
+    shape: "diamond",
+    instagram: "ijjiljji",
+    description: "포토샵과 일러스트레이터를 활용하여 서로 다른 표현 방식의 세 가지 비주얼을 제작했습니다. 각 작업은 동일한 주제를 다양한 스타일로 해석하며, 툴의 특성과 표현 기법을 적극적으로 활용해 완성했습니다.\n\nPattern / Stitch / Crayon\n\nSize : 100*140 mm",
+    images: ["assets/images/works/11-2.jpg", "assets/images/works/11-3.jpg", "assets/images/works/11-1.jpg"],
   },
 ];

@@ -77,11 +77,14 @@
   --lift: 64px;                             /* 첫 화면 맨 아래에서 얼마나 올릴지 — 숫자가 클수록 위로 */
   top: calc(100vh - var(--lift)); top: calc(100svh - var(--lift)); top: calc(var(--vh-lock, 100svh) - var(--lift));
   transform: translate(-8%, -100%);        /* 왼쪽 잘린 소매는 화면 밖으로 밀어서 팔·손만 보이게 + 사진 아래쪽 끝을 맞춰요 */
-  width: 180px;                             /* 손 크기 — 문구 위치도 이 크기를 따라가요 */
+  width: 220px;                             /* 손 크기 — 문구 위치·팔 글자도 이 크기를 따라가요 */
   opacity: 0;
   transition: opacity 0.6s;
 }
 .santa-count img { display: block; width: 100%; height: auto; } /* 사진 전체가 보이게 (잘리지 않게) */
+/* 팔 아래 선을 따라 휘어지는 "PC 화면에 최적화" 글자 — 손 사진 위에 같은 크기로 겹쳐요 */
+.arm-text { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.arm-text text { font-family: var(--font-title); font-size: 20px; font-weight: 600; fill: var(--text); } /* 20 = 손 사진 기준 크기 (PC 약 14px · 휴대폰 약 10px 로 보여요) */
 .santa-msg {
   position: absolute;
   left: 82%; bottom: 86%;                   /* 손바닥 바로 위 (손 사진 기준 비율) */
@@ -110,7 +113,7 @@
 @media (max-width: 600px) {
   /* 휴대폰: 아래쪽은 트리 장식을 가려서, 트리 꼭대기 옆 빈 곳(왼쪽 위)으로 올려요 */
   .santa-count {
-    width: 140px;
+    width: 160px;
     top: calc(var(--header-h) + 64px);      /* 헤더 아래에서 얼마나 내려올지 — 문구가 손 위에 뜨니까 그만큼 띄워요 */
     transform: translate(-8%, 0);
   }
