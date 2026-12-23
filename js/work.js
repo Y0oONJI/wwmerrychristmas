@@ -16,13 +16,26 @@ if (!w) {
   // 작가 인스타 계정 (data/works.js — 없으면 안 보여요). "@id" · "id" · 인스타 주소 전부 "id" 로, 여러 개면 · 로 이어서
   const handles = [].concat(w.instagram ?? []).map(h => String(h).trim()
     .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?#].*$/, "").replace(/^@+/, "")).filter(Boolean);
-  // 작품 웹사이트 (http·https 주소만 — 이상한 주소면 버튼을 안 만들어요)
-  let site = null;
-  try { const u = new URL(String(w.site ?? "").trim()); if (u.protocol === "https:" || u.protocol === "http:") site = u.href; } catch {}
+  // 작품 웹사이트 — 바깥 주소(https://…) 또는 우리 사이트 안 폴더("sites/05/"). http·https 만, 이상한 주소면 안 보여요
+  let site = null, siteOurs = false;
+  if (w.site) try {
+    const u = new URL(String(w.site).trim(), location.href);
+    const local = u.protocol === "file:" && location.protocol === "file:"; // 내 컴퓨터에서 파일로 열어볼 때(VS Code 미리보기)
+    if (u.protocol === "https:" || u.protocol === "http:" || local) { site = u.href; siteOurs = local || u.origin === location.origin; }
+  } catch {}
   // 영상이 있으면 맨 위에 영상, 그 아래에 이미지들. 재생 전 화면은 영상 첫 장면
   // (#t=0.001 — 아이폰 사파리도 첫 장면을 그려두게. poster 를 따로 적으면 그 그림으로)
   // 목록·카드·공유 이미지는 늘 images 의 첫 장을 써요
+  // 웹사이트는 맨 위에 창으로 넣고(임베드), 바로 아래 '새 창으로 보기' 버튼
+  // 우리 사이트 안에 올린 작가 페이지는 sandbox 로 따로 떼어둬요 (우리 사이트 저장값·주소를 못 건드리게)
+  const siteEmbed = site ? `
+      <figure class="site-embed">
+        <iframe src="${esc(site)}" title="${esc(w.title)} — 웹사이트" loading="lazy"
+          sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox${siteOurs ? "" : " allow-same-origin"}"></iframe>
+        <a class="site-btn" href="${esc(site)}" target="_blank" rel="noopener noreferrer">새 창으로 보기 <span aria-hidden="true">↗</span></a>
+      </figure>` : "";
   const media = [
+    siteEmbed,
     ...(w.video ? [w.poster
       ? `<video src="${esc(w.video)}" poster="${esc(w.poster)}" controls playsinline preload="none"></video>`
       : `<video src="${esc(w.video)}#t=0.001" controls playsinline preload="metadata"></video>`] : []),
@@ -38,7 +51,6 @@ if (!w) {
           <p class="artist">${esc(w.artist)}</p>
           ${handles.length ? `<p class="artist-handle">${handles.map(h => "@" + esc(h)).join(" · ")}</p>` : ""}
           <p class="desc">${esc(w.description)}</p>
-          ${site ? `<a class="site-btn" href="${esc(site)}" target="_blank" rel="noopener noreferrer">웹사이트 보기 <span aria-hidden="true">↗</span></a>` : ""}
           <div class="actions">
             <a class="send-btn" href="send.html?w=${id}">카드 보내기</a>
             <button class="share-btn" type="button">공유하기</button>
