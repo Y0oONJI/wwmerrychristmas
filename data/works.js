@@ -2,34 +2,84 @@
 // title: 제목 / artist: 작가 / medium: 재료·형식 (목록에 작게, 비워도 돼요) / description: 상세 페이지 설명 (줄바꿈은 \n)
 // color: (선택) 트리 장식 색 — 비워두면 자동으로 골라요. 나중에 작품에서 뽑은 대표 색을 넣으면 돼요 (예: color: "#d1495b")
 // instagram: (선택) 작가 인스타 계정 — 계정 이름만 (예: instagram: "kim.sky") → 작품 상세 페이지 작가 이름 아래에 "@kim.sky" 로 나와요.
-//            @ 를 붙여 적어도 괜찮아요. 비워두면 이름만 나와요. (누르는 링크는 아니고 글자로만 보여요)
-// images: 이미지 파일들 (assets/images/ 폴더에 넣고 경로를 적어요) — 첫 번째가 목록 카드에 나오고, 상세 페이지에는 전부 나와요. 비워두면 빈 칸.
-const SAMPLE_DESC =
-  "작품 설명이 들어갈 자리예요. 작품이 어떤 생각에서 시작되었는지, 어떤 재료로 만들었는지, " +
-  "그리고 전시의 주제인 ‘크리스마스의 물성’과 어떻게 이어지는지를 소개해요.\n\n" +
-  "이 글은 작가가 직접 쓴 작업 노트로 바꿔주세요.";
-
-const P = "assets/images/dummy-portrait.png";    // 🧪 임시 세로 이미지 (테스트용 — 실제 작품으로 바꿀 것)
-const L = "assets/images/dummy-landscape.png";   // 🧪 임시 가로 이미지 (테스트용 — 실제 작품으로 바꿀 것)
-
+//            @ 를 붙여도, 인스타 주소를 통째로 넣어도 괜찮아요. 여러 개면 ["a", "b"]. 비워두면 이름만 나와요. (링크는 아니고 글자로만)
+// site: (선택) 작품이 웹사이트일 때 주소 — https:// 로 시작하는 전체 주소. 상세 페이지 설명 아래에 '웹사이트 보기 ↗' 버튼이 생겨요
+// video: (선택) 영상 파일 — assets/videos/ 에 '작품번호.mp4' 로 (예: "assets/videos/05.mp4"). 상세 페이지 맨 위에서 재생돼요.
+//        영상이 있으면 images 의 첫 장(-1)이 썸네일 — 목록·카드·공유 이미지에 쓰이고, 영상 재생 전 화면으로도 보여요
+// images: 이미지 파일들 (assets/images/works/ 에 '작품번호-순서.jpg' 로 — 예: 03-2.jpg = 3번 작품 두 번째 장) — 첫 번째가 목록 카드에 나오고, 상세 페이지에는 전부 나와요. 비워두면 빈 칸.
+// ⚠️ 순서를 바꾸지 마세요 — 카드 링크가 작품 번호(순서)로 작품을 찾아요. 새 작품은 맨 뒤에 추가해요.
+// 출처: 작품 제출 응답 시트 (제출 순서대로)
 const works = [
-  { title: "겨울의 무게", artist: "김하늘", instagram: "kim.sky" /* 🧪 임시 예시 — 실제 작가 계정으로 바꿀 것 */, medium: "Mixed Media", description: SAMPLE_DESC, images: [P, L] },
-  { title: "남겨진 온기", artist: "이서윤", medium: "Mixed Media", description: SAMPLE_DESC, images: [L, P] },
-  { title: "종이 위에 내린 눈", artist: "박도현", medium: "Mixed Media", description: SAMPLE_DESC, images: [P, L] },
-  { title: "열두 번째 밤", artist: "최유진", medium: "Mixed Media", description: SAMPLE_DESC, images: [L, P] },
-  { title: "포장지의 기억", artist: "정민재", medium: "Mixed Media", description: SAMPLE_DESC, images: [P, L] },
-  { title: "빛이 머무는 자리에서 우리가 나눈 것들", artist: "강지우", medium: "Mixed Media", description: SAMPLE_DESC, images: [L, P] },
-  { title: "손끝의 계절", artist: "윤서아", medium: "Mixed Media", description: SAMPLE_DESC, images: [P, L] },
-  { title: "유리 속 정원", artist: "장예린", medium: "Mixed Media", description: SAMPLE_DESC, images: [L, P] },
+  // 01 — 색 요청: 오렌지 레드·딥블루·로즈 핑크·웜 아이보리 → 장식 색은 하나라 오렌지 레드
+  {
+    title: "Christmas Made Me Do It.",
+    artist: "youni",
+    instagram: "youni.hm",
+    color: "#FF4713",
+    description: "크리스마스라는 이유만으로 평소라면 조금 망설였을 일들도 마음껏 즐길 수 있는 것 같다.\n\n괜히 들뜨고, 평소보다 조금 더 욕심을 부리기도 하고, 어른이 되면서 잊고 지냈던 장난기를 꺼내 보기도 한다.\n\n하루쯤은 별다른 이유 없이 하고 싶은 일을 해도 좋지 않을까?\n\n크리스마스잖아. 뭐 어때!",
+    images: ["assets/images/works/01-1.png"]
+  },
+  // 02 — 색 요청: 뮺님픽 → 비워두면 자동
+  {
+    title: "드리밍크리스마스",
+    artist: "niwa.jin",
+    instagram: "niwa.draws",
+    color: "",
+    description: "2026년 초, 친구와 이야기를 나눈 뒤 '7인의 미소녀'를 모으기 시작했습니다.\n올해 저에게 인사이트를 준 일곱 분을 동물 캐릭터로 그렸습니다.\n서로 모르는 사이도 많지만, 그림 안에서는 다 같이 모여 트리를 꾸밉니다.\n함께 만든 구슬 팔찌와 소금 빵처럼 실제 추억이 담긴 물건도 그려 넣었습니다.",
+    images: [] // 🖼 이미지 아직 — 받으면 "assets/images/works/02-1.png" 처럼
+  },
+  // 03
+  {
+    title: "길상 노트",
+    artist: "유진",
+    instagram: "yooujinn__",
+    color: "#44224c",
+    description: "사랑과 축복을 전하는 말'을 키 메시지로, 한 해의 마무리와 새로운 해의 시작을 축복하는 길상 기프트를 기획했습니다. 장수, 부귀, 다산, 평안 등 인간의 간절한 바람을 담은 한국의 길상무늬를 현대적으로 재해석하여 그래픽을 개발했습니다. 오래도록 건강하게 살며 복을 누리기를 바라는 마음을 담은 ‘수복(壽福)’과 복을 불러온다는 의미를 지닌 엽전의 형태를 주요 그래픽 모티브로 활용했습니다.\n길상을 일상 어디에서나 함께할 수 있는 실용적인 노트에 담아냈습니다.\n사랑하는 사람에게 오래도록 간직할 염원과 축복을 선물하세요.",
+    images: ["assets/images/works/03-1.jpg", "assets/images/works/03-2.jpg", "assets/images/works/03-3.jpg", "assets/images/works/03-4.jpg", "assets/images/works/03-5.jpg"]
+  },
+  // 04
+  {
+    title: "칭찬합니다, 수고했습니다. Ver1.",
+    artist: "hrirane 해린",
+    instagram: "giftuideas_design",
+    color: "#109b52",
+    description: "Concept\n크리스마스, 연말이 다가오면서 한 해를 무사히 잘 보낸 그대에게 편지를 선물합니다.\n\n크리스마스를 기다리며 세는 24일의 시간과 한 해를 의미하는 오직 24개의 칸안에 글자를 눌러담아 편지를 완성할 수 있어요.\n\nHow to\n크리스마스 트리를 옛날 포도알로 표현하고자 칭찬 스티커 판 형태와 결합한 디자인입니다.\n질감 및 분위기는 패치워크의 느낌 혹은 빈티지한 컬러감과 함께 하고자 합니다.",
+    images: ["assets/images/works/04-1.jpg"]
+  },
+  // 05
+  {
+    title: "칭찬합니다, 수고했습니다. Ver2.",
+    artist: "hrirane 해린",
+    instagram: "giftuideas_design",
+    color: "#109b52",
+    description: "Concept\n크리스마스, 연말이 다가오면서 한 해를 무사히 잘 보낸 그대에게 편지를 선물합니다.\n\n크리스마스를 기다리며 세는 24일의 시간과 한 해를 의미하는 오직 24개의 칸안에 글자를 눌러담아 편지를 완성할 수 있어요.\n\nHow to\n크리스마스 트리를 옛날 포도알로 표현하고자 칭찬 스티커 판 형태와 결합한 디자인입니다.\n질감 및 분위기는 패치워크의 느낌 혹은 빈티지한 컬러감과 함께 하고자 합니다.",
+    images: ["assets/images/works/05-1.jpg"]
+  },
+  // 06 — 색 요청: 흰색·빨강·노랑·초록 → 흰색은 배경에 묻혀서 빨강
+  {
+    title: "예수님생일추카포카",
+    artist: "JH",
+    color: "#FF0000",
+    description: "예수님의 2026번째 생일을 진심으로 축하드리며...",
+    images: ["assets/images/works/06-1.jpg"]
+  },
+  // 07
+  {
+    title: "메리 크리스마스!",
+    artist: "지원",
+    instagram: "__ojiwon",
+    color: "#D2F477",
+    description: "예수님 생일카드 a.k.a. 크리스마스 카드를 제작하였습니다. 트리 같기도, 생일고깔모자 같기도 한 삼각형의 카드는 꼭꼭 눌러접으면 편지봉투 모양으로 만들 수 있습니다.",
+    images: ["assets/images/works/07-1.png", "assets/images/works/07-2.png", "assets/images/works/07-3.png"]
+  },
+  // 08
+  {
+    title: "How to enjoy Christmas",
+    artist: "이송민",
+    instagram: ["sooooongmin", "eesoworks"],
+    color: "#910519",
+    description: "일상에서 쉽게 접할 수 있는 영수증을 모티브로, 크리스마스를 즐겁게 보내는 방법을 그래픽으로 풀어낸 카드입니다.\n\n포근한 잠옷 입기, 눈이 오기를 기다리기, 사랑하는 사람에게 마음을 전하기 등 크리스마스를 특별하게 만들어 줄 15가지 방법에 각각 가격을 매겨 하나의 영수증으로 구성했습니다.\n\n돈으로 살 수 없는 순간들에 가격을 매기는 유쾌한 상상을 통해, 일상 속 작은 행복의 가치를 담아내고자 했습니다.",
+    video: "assets/videos/08.mp4",
+    images: ["assets/images/works/08-1.png"], // 영상이 있어서 첫 장은 영상 재생 전 화면(썸네일)으로 쓰여요
+  },
 ];
-
-// 🧪 임시: 작품이 29개일 때 어떻게 보이는지 보려고 샘플로 채워둔 거예요. 실제 작품을 다 넣으면 아래부터 끝까지 지워요.
-const SAMPLE_TITLES = ["얼어붙은 시간", "붉은 실", "오래된 선물", "창가의 별", "눈이 녹는 동안", "기다림의 모양", "따뜻한 잔상", "겹겹이 쌓인 밤",
-  "소리 없는 종", "바늘과 리본", "흰 숲", "마지막 편지", "반짝이는 먼지", "촛불의 두께", "겨울잠", "속삭이는 장식", "흩어진 조각들", "새벽의 트리", "다정한 무게",
-  "Silent Paper", "Ornament No. 2"];
-const SAMPLE_ARTISTS = ["임하준", "한소율", "오지안", "서도윤", "신채원", "권시우", "황나은", "안태오", "송하린", "류은호", "배수아", "조이안", "Mina Park"];
-while (works.length < 29) {
-  const n = works.length - 8;
-  works.push({ title: SAMPLE_TITLES[n % SAMPLE_TITLES.length], artist: SAMPLE_ARTISTS[n % SAMPLE_ARTISTS.length], medium: "Mixed Media", description: SAMPLE_DESC, images: [works.length % 2 ? L : P] });
-}
-

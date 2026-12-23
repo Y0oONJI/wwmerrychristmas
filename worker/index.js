@@ -43,7 +43,38 @@ export default {
       return json({ error: "method not allowed" }, 405);
     }
 
+    // 영상 — 사파리·아이폰은 영상을 조각으로(Range: bytes=0-1 …) 달라고 해야 재생해요. 조각으로 잘라서 보내줘요
+    if (url.pathname.startsWith("/assets/videos/")) return serveVideo(request, env);
+
     // 그 밖의 주소는 원래대로 (없는 페이지면 404)
     return env.ASSETS.fetch(request);
   },
 };
+
+// 영상 파일을 요청한 조각(Range)만큼 잘라서 206 으로 보내요. 조각 요청이 아니면 통째로.
+async function serveVideo(request, env) {
+  const range = request.headers.get("range");
+  const res = await env.ASSETS.fetch(request);
+  if (!range || request.method !== "GET" || res.status !== 200) {
+    const out = new Response(res.body, res);
+    if (res.ok) out.headers.set("accept-ranges", "bytes");
+    return out;
+  }
+  const buf = await res.arrayBuffer();
+  const size = buf.byteLength;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());   // 여러 조각을 한 번에 달라는 건 안 받고 통째로
+  let start, end;
+  if (m && m[1] !== "") { start = +m[1]; end = m[2] === "" ? size - 1 : Math.min(+m[2], size - 1); }
+  else if (m && m[2] !== "") { start = Math.max(0, size - +m[2]); end = size - 1; } // 끝에서 n 바이트
+  const headers = new Headers(res.headers);
+  headers.set("accept-ranges", "bytes");
+  if (start === undefined) return new Response(buf, { status: 200, headers });
+  if (start >= size || start > end) {
+    headers.set("content-range", `bytes */${size}`);
+    headers.delete("content-length");
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set("content-range", `bytes ${start}-${end}/${size}`);
+  headers.set("content-length", String(end - start + 1));
+  return new Response(buf.slice(start, end + 1), { status: 206, headers });
+}

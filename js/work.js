@@ -13,7 +13,17 @@ if (!w) {
   document.title = `${w.title} — The Materiality of Christmas`;
   const prev = id > 1 ? `<a href="work.html?id=${id - 1}" aria-label="Previous work"><span class="chev left" aria-hidden="true"></span></a>` : `<span></span>`;
   const next = id < works.length ? `<a href="work.html?id=${id + 1}" aria-label="Next work"><span class="chev" aria-hidden="true"></span></a>` : `<span></span>`;
-  const handle = String(w.instagram ?? "").trim().replace(/^@+/, ""); // 작가 인스타 계정 (data/works.js — 없으면 안 보여요)
+  // 작가 인스타 계정 (data/works.js — 없으면 안 보여요). "@id" · "id" · 인스타 주소 전부 "id" 로, 여러 개면 · 로 이어서
+  const handles = [].concat(w.instagram ?? []).map(h => String(h).trim()
+    .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?#].*$/, "").replace(/^@+/, "")).filter(Boolean);
+  // 작품 웹사이트 (http·https 주소만 — 이상한 주소면 버튼을 안 만들어요)
+  let site = null;
+  try { const u = new URL(String(w.site ?? "").trim()); if (u.protocol === "https:" || u.protocol === "http:") site = u.href; } catch {}
+  // 영상이 있으면 첫 이미지는 썸네일 — 영상 재생 전 화면(poster)으로 쓰고, 아래 이미지 목록에서는 빼요
+  const media = w.video
+    ? [`<video src="${esc(w.video)}" poster="${esc(w.images[0] || "")}" controls playsinline preload="none"></video>`,
+       ...w.images.slice(1).map(src => `<img src="${esc(src)}" alt="${esc(w.title)}">`)]
+    : w.images.map(src => `<img src="${esc(src)}" alt="${esc(w.title)}">`);
   root.className = "detail";
   root.innerHTML = `
     <section class="text">
@@ -22,8 +32,9 @@ if (!w) {
         <div class="body">
           <h1 class="title">${esc(w.title)}</h1>
           <p class="artist">${esc(w.artist)}</p>
-          ${handle ? `<p class="artist-handle">@${esc(handle)}</p>` : ""}
+          ${handles.length ? `<p class="artist-handle">${handles.map(h => "@" + esc(h)).join(" · ")}</p>` : ""}
           <p class="desc">${esc(w.description)}</p>
+          ${site ? `<a class="site-btn" href="${esc(site)}" target="_blank" rel="noopener noreferrer">웹사이트 보기 <span aria-hidden="true">↗</span></a>` : ""}
           <div class="actions">
             <a class="send-btn" href="send.html?w=${id}">카드 보내기</a>
             <button class="share-btn" type="button">공유하기</button>
@@ -33,7 +44,7 @@ if (!w) {
       </div>
     </section>
     <section class="images">
-      ${w.images.map(src => `<img src="${esc(src)}" alt="${esc(w.title)}">`).join("")}
+      ${media.join("")}
     </section>`;
   root.querySelector(".share-btn").addEventListener("click", () => openShare(id - 1)); // 인스타 공유 이미지 (js/share.js)
 }
