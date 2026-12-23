@@ -25,12 +25,12 @@ function drawOrnament(ctx, wi, cx, cy, size) {
   };
   const outer = shapeOf(el);
   paint(outer, el.style.getPropertyValue("--c"), size);
-  const inner = el.querySelector(".particle-in");
-  if (inner) {
-    const k = parseFloat(inner.style.getPropertyValue("--k"));
-    // 마름모 안의 네모는 같이 돌아가서 마름모가 돼요 (화면과 똑같이)
-    const innerShape = outer === "diamond" && shapeOf(inner) === "square" ? "diamond" : shapeOf(inner);
-    paint(innerShape, inner.style.getPropertyValue("--c"), size * (outer === "diamond" ? 0.8 : 1) * k / (innerShape === "diamond" ? 0.8 : 1));
+  // 안쪽 도형들(겹겹이) — 각자 바로 바깥 도형 크기의 --k 배. 마름모 안의 네모는 같이 돌아가서 마름모가 돼요 (화면과 똑같이)
+  let box = size * (outer === "diamond" ? 0.8 : 1);       // 바깥 도형의 (돌리기 전) 한 변
+  for (let inner = el.querySelector(":scope > .particle-in"); inner; inner = inner.querySelector(":scope > .particle-in")) {
+    box *= parseFloat(inner.style.getPropertyValue("--k"));
+    const shape = outer === "diamond" && shapeOf(inner) === "square" ? "diamond" : shapeOf(inner);
+    paint(shape, inner.style.getPropertyValue("--c"), box / (shape === "diamond" ? 0.8 : 1));
   }
 }
 

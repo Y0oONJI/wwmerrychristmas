@@ -8,3 +8,9 @@ wrangler.jsonc
 README.md
 assets/title.svg
 worker
+# 지금 안 쓰는 테스트용 이미지 — 출처가 확실하지 않은 사진이라 사이트에 올리지 않아요
+assets/images/dummy-landscape.png
+assets/images/dummy-portrait.png
+assets/images/sample-landscape.png
+assets/images/sample-portrait.png
+assets/images/socks.png

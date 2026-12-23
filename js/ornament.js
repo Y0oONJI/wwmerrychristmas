@@ -22,20 +22,37 @@ function dice(seed) {
   return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; };
 }
 // 작품 i 의 장식 모양 하나 만들기 (트리에도, 씰 칸에도 씀)
+// 색: data/works.js 의 color — 작가가 고른 색만 써요
+//   없음        → 팔레트에서 자동 (안쪽 도형도 가끔 자동)
+//   색 1개      → 그 색 한 가지로만 (다른 색을 섞지 않아요)
+//   색 2개 이상 → 바깥 도형 안에 작은 도형을 차례로 겹겹이 (적은 순서 = 바깥부터, 앞쪽 색이 가장 넓게 보여요)
+function ornamentColors(w) {
+  return [].concat(w.color || []).map(c => String(c).trim()).filter(Boolean);
+}
 function makeOrnamentShape(i) {
   const r = dice(i + 1), pickR = arr => arr[Math.floor(r() * arr.length)];
-  const outer = works[i].color || pickR(ORNAMENT.colors);
+  const picked = ornamentColors(works[i]);
+  const outer = picked[0] || pickR(ORNAMENT.colors);
   const el = document.createElement("span");
-  el.className = `particle p-${pickR(ORNAMENT_SHAPES)}`;
+  const fixed = ORNAMENT_SHAPES.includes(works[i].shape) ? works[i].shape : null; // 작가가 모양을 정했으면 (예: "circle" → 전부 동그라미)
+  const rolled = pickR(ORNAMENT_SHAPES);
+  el.className = `particle p-${fixed || rolled}`;
   el.style.setProperty("--c", outer);
-  if (r() < ORNAMENT.nested) {
-    // 안쪽 도형: 다른 색, 조금 작게, 정가운데에
+  const nest = r() < ORNAMENT.nested;                     // 주사위는 늘 같은 순서로 굴려요 (색을 바꿔도 모양은 그대로)
+  let shape = r() < 0.6 ? "circle" : "square";
+  const k = (0.35 + r() * 0.3).toFixed(2);
+  let inners = picked.slice(1);
+  if (!picked.length && nest) { let c2; do { c2 = pickR(ORNAMENT.colors); } while (c2 === outer); inners = [c2]; }
+  // 안쪽 도형: 다른 색, 조금 작게, 정가운데에 — 여러 겹이면 동그라미·네모를 번갈아, 겹마다 비슷한 두께로 보이게
+  let parent = el;
+  inners.forEach((c, j) => {
     const inner = document.createElement("span");
-    inner.className = `particle-in p-${r() < 0.6 ? "circle" : "square"}`;
-    let c2; do { c2 = pickR(ORNAMENT.colors); } while (c2 === outer);
-    inner.style.setProperty("--c", c2);
-    inner.style.setProperty("--k", (0.35 + r() * 0.3).toFixed(2)); // 바깥 대비 크기
-    el.appendChild(inner);
-  }
+    inner.className = `particle-in p-${fixed === "circle" ? "circle" : shape}`;
+    inner.style.setProperty("--c", c);
+    inner.style.setProperty("--k", inners.length > 1 ? (j === 0 ? "0.7" : "0.6") : k); // 바깥 대비 크기
+    parent.appendChild(inner);
+    parent = inner;
+    shape = shape === "circle" ? "square" : "circle";
+  });
   return el;
 }

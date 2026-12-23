@@ -8,3 +8,8 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# 작가가 준 웹사이트(sites/) — 새 창으로 바로 열어도 우리 사이트와 떨어진 칸(sandbox)에서 돌아가게
+# (작가 페이지 코드가 우리 사이트 저장값·방문자 수 등을 건드리지 못하게. 그림·애니메이션·음악·창 열기는 그대로 돼요)
+/sites/*
+  Content-Security-Policy: sandbox allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads
