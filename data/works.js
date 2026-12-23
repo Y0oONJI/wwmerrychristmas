@@ -36,7 +36,7 @@ const works = [
     instagram: "yooujinn__",
     color: "#44224c",
     description: "사랑과 축복을 전하는 말'을 키 메시지로, 한 해의 마무리와 새로운 해의 시작을 축복하는 길상 기프트를 기획했습니다. 장수, 부귀, 다산, 평안 등 인간의 간절한 바람을 담은 한국의 길상무늬를 현대적으로 재해석하여 그래픽을 개발했습니다. 오래도록 건강하게 살며 복을 누리기를 바라는 마음을 담은 ‘수복(壽福)’과 복을 불러온다는 의미를 지닌 엽전의 형태를 주요 그래픽 모티브로 활용했습니다.\n길상을 일상 어디에서나 함께할 수 있는 실용적인 노트에 담아냈습니다.\n사랑하는 사람에게 오래도록 간직할 염원과 축복을 선물하세요.",
-    images: ["assets/images/works/03-1.jpg", "assets/images/works/03-2.jpg", "assets/images/works/03-3.jpg", "assets/images/works/03-4.jpg", "assets/images/works/03-5.jpg"]
+    images: ["assets/images/works/03-2.jpg", "assets/images/works/03-1.jpg", "assets/images/works/03-3.jpg", "assets/images/works/03-4.jpg", "assets/images/works/03-5.jpg"]
   },
   // 04
   {
@@ -45,7 +45,7 @@ const works = [
     instagram: "giftuideas_design",
     color: "#109b52",
     description: "Concept\n크리스마스, 연말이 다가오면서 한 해를 무사히 잘 보낸 그대에게 편지를 선물합니다.\n\n크리스마스를 기다리며 세는 24일의 시간과 한 해를 의미하는 오직 24개의 칸안에 글자를 눌러담아 편지를 완성할 수 있어요.\n\nHow to\n크리스마스 트리를 옛날 포도알로 표현하고자 칭찬 스티커 판 형태와 결합한 디자인입니다.\n질감 및 분위기는 패치워크의 느낌 혹은 빈티지한 컬러감과 함께 하고자 합니다.",
-    images: ["assets/images/works/04-1.jpg"]
+    images: ["assets/images/works/04-1.jpg", "assets/images/works/04-2.jpg", "assets/images/works/04-3.jpg"]
   },
   // 05
   {
