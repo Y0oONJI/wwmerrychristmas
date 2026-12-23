@@ -6,6 +6,10 @@ document.currentScript.insertAdjacentHTML("beforebegin", `
     <div class="inner">
       <span>© 2026 The Materiality of Christmas</span>
       <a href="privacy.html">Privacy Policy</a>
+      <p class="legal">
+        <span>본 사이트의 모든 작품은 각 작가에게 저작권이 있으며, 작가의 허락 없이 <span class="nw">복제·배포·수정·상업적으로</span> 이용할 수 없습니다. 무단 이용 시 저작권법에 따라 <span class="nw">민·형사상</span> 책임을 물을 수 있습니다.</span>
+        <span lang="en">All works © their respective artists. Unauthorized reproduction, distribution, or commercial use is prohibited and may result in legal action.</span>
+      </p>
     </div>
   </footer>
   <button class="to-top" type="button" aria-label="Back to top">

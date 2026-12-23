@@ -185,7 +185,7 @@ async function drawShareImage(wi) {
   // 글꼴이 다 불러와진 뒤에 그려요 (안 그러면 기본 글꼴로 찍혀요)
   await Promise.all([
     document.fonts.load(`500 30px ${MONO}`), document.fonts.load(`400 26px ${MONO}`), document.fonts.load(`400 40px ${MONO}`), document.fonts.load(`500 30px ${MONO}`, POSTMARK.ring),
-    document.fonts.load(GLASS_FONT, GLASS_LINES.top + GLASS_LINES.bottom), document.fonts.load(`600 46px ${SANS}`, work.title), document.fonts.load(`400 30px ${SANS}`, work.artist),
+    document.fonts.load(GLASS_FONT, GLASS_LINES.top + GLASS_LINES.bottom), document.fonts.load(`600 46px ${SANS}`, work.title), document.fonts.load(`400 30px ${SANS}`, work.artist), document.fonts.load(`400 26px ${SANS}`, `© ${work.artist}. All rights reserved.`),
   ]).catch(() => {});
   const img = work.images[0] ? await loadImage(work.images[0]).catch(() => null) : null;
   const tree = await loadImage(TREE_SRC).catch(() => null);
@@ -254,6 +254,11 @@ async function drawShareImage(wi) {
   // 소인 — 우표 오른쪽 아래 번호 위에 걸쳐서 (편지와 같은 자리). X-MAS 2026 은 도장 둘레에 들어 있어요
   const pm = sw * 0.42;
   drawPostmark(ctx, Math.min(sx + sw * 1.03, W - pm / 2 - 24), sy + sh - pm * 0.22, pm);
+
+  // 맨 아래: 저작권 표시 — 인스타 스토리 아래쪽 답장 칸을 피해서
+  const rights = `© ${work.artist}. All rights reserved.`;
+  ctx.textAlign = "center"; ctx.fillStyle = "#7a7a7a"; ctx.font = `400 26px ${SANS}`; spacing("0px"); // 회색 트리 위에서도 읽히게 조금 진하게
+  ctx.fillText(clip(ctx, rights, W - 160), W / 2, H - 260);
 
   return cv;
 }
