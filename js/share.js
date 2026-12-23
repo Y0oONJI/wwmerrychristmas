@@ -307,14 +307,16 @@ function openShare(wi) {
     const save = box.querySelector(".share-save");
     save.href = url; save.hidden = false;
     // 이미지 저장 — 다른 앱들처럼: 휴대폰은 공유 창(→ "이미지 저장"으로 사진 앱에, 인스타로 바로 보내기도 돼요),
-    // 공유 창이 없는 컴퓨터는 파일로 내려받기
+    // 컴퓨터는 파일로 내려받기 (윈도우 크롬·맥 사파리도 공유 창이 있지만, 거기엔 '저장'이 없어서 다운로드로)
     const file = new File([blob], save.getAttribute("download"), { type: "image/jpeg" });
-    const canShareFile = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+    const isTouch = matchMedia("(pointer: coarse)").matches; // 손가락으로 쓰는 기기 = 휴대폰·태블릿
+    const useSheet = isTouch && !!(navigator.canShare && navigator.canShare({ files: [file] }));
     save.addEventListener("click", e => {
-      track("Share Image Saved", { work_no: wi + 1, via: canShareFile ? "share_sheet" : "download" });
-      if (!canShareFile) return;                        // 컴퓨터: 그대로 다운로드
+      if (!useSheet) { track("Share Image Saved", { work_no: wi + 1, via: "download" }); return; } // 그대로 다운로드
       e.preventDefault();
-      navigator.share({ files: [file] }).catch(err => {
+      navigator.share({ files: [file] })
+        .then(() => track("Share Image Saved", { work_no: wi + 1, via: "share_sheet" })) // 실제로 저장·공유했을 때만 기록
+        .catch(err => {
         // 직접 닫은 게 아니라 공유 창이 실패했으면 → 파일로 내려받기
         if (err && (err.name === "AbortError" || err.name === "InvalidStateError")) return;
         const a = document.createElement("a"); a.href = url; a.download = save.getAttribute("download"); a.click();

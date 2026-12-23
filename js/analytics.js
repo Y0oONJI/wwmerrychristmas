@@ -7,7 +7,9 @@
 //  - 클릭한 글자·입력한 글자를 자동으로 모으는 기능은 꺼요 (편지 내용이 섞일 수 있어서)
 //  - 내 컴퓨터에서 작업할 때는 기록하지 않아요 (통계가 섞이지 않게)
 const AMPLITUDE_KEY = "8748d3ed2b13d765457b2577805ba2c5";
-const AMPLITUDE_SDK = "https://cdn.amplitude.com/libs/analytics-browser-2.55.0-min.js.gz";
+// 앰플리튜드 프로그램은 외부 서버(CDN)에서 받지 않고 우리 사이트에 둔 파일을 써요 (js/vendor)
+// — 외부 파일이 바뀌거나 해킹돼도 카드 내용(주소의 # 뒤)을 읽을 수 없게. 버전을 올릴 땐 같은 이름 규칙으로 새로 받아 넣어요
+const AMPLITUDE_SDK = "/js/vendor/amplitude-analytics-browser-2.55.0.min.js";
 
 // 버튼 기록 — 다른 파일에서 track("Card Made", { work_no: 3 }) 처럼 불러요.
 // ⚠️ 작품 번호 같은 숫자만 넣어요. 이름·메시지·링크는 절대 넣지 마세요.

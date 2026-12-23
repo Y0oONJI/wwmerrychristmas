@@ -21,9 +21,20 @@ export default {
         return json({ count: row?.n ?? 0 });
       }
       if (request.method === "POST") {
-        // 다른 사이트에서 숫자를 올리지 못하게, 우리 사이트에서 온 요청만 받아요
+        // 다른 사이트·프로그램에서 숫자를 올리지 못하게, 우리 사이트 화면에서 온 요청만 받아요
+        // (브라우저는 POST 할 때 늘 Origin 을 붙여요 — 없거나 다르면 우리 화면이 아니에요)
         const origin = request.headers.get("origin");
-        if (origin && origin !== url.origin) return json({ error: "forbidden" }, 403);
+        if (origin !== url.origin) return json({ error: "forbidden" }, 403);
+        // 같은 곳(IP)에서 1분에 너무 많이 올리면 더하지 않고 지금 숫자만 돌려줘요
+        // (전시장 와이파이처럼 여러 명이 같은 IP 를 써도 괜찮게 넉넉히 — 숫자는 wrangler.jsonc 의 ratelimits)
+        if (env.SANTA_LIMIT) {
+          const ip = request.headers.get("cf-connecting-ip") || "unknown";
+          const { success } = await env.SANTA_LIMIT.limit({ key: ip });
+          if (!success) {
+            const row = await env.DB.prepare("SELECT n FROM counter WHERE id = 'santa'").first();
+            return json({ count: row?.n ?? 0 });
+          }
+        }
         const row = await env.DB.prepare(
           "INSERT INTO counter (id, n) VALUES ('santa', 1) ON CONFLICT(id) DO UPDATE SET n = n + 1 RETURNING n"
         ).first();

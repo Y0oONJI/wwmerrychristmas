@@ -1,0 +1,10 @@
+# 모든 페이지에 붙는 보안 설정 (Cloudflare 가 읽어요 — 사이트에는 안 보여요)
+# - X-Frame-Options: 다른 사이트가 우리 페이지를 자기 화면 안에 몰래 띄우지 못하게
+# - X-Content-Type-Options: 파일 종류를 브라우저가 멋대로 추측하지 않게
+# - Referrer-Policy: 다른 사이트로 넘어갈 때 우리 주소는 도메인까지만 알려줘요
+# - Permissions-Policy: 카메라·마이크·위치는 안 써요
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

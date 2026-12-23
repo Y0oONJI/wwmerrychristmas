@@ -22,11 +22,32 @@ if (params.has("to") || /(^|&)to=/.test(location.hash.slice(1))) {
 }
 
 // 글자 수 제한
-// 입력 칸의 maxLength 는 이모지를 두 글자로 세서 안 써요 — 대신 눈에 보이는 글자 수로 넘친 만큼 잘라요.
-// 한글을 조합하는 중(ㅎ→하→한)에는 자르면 입력이 꼬여서, 조합이 끝난 뒤에 잘라요
+// 입력 칸의 maxLength 는 이모지를 두 글자로 세서 안 써요 — 대신 눈에 보이는 글자 수로 세요 (charCount: js/letter.js).
+// 꽉 찬 칸에 더 쓰거나 붙여넣으면 '새로 넣은 부분'만 들어갈 만큼 잘라요 (원래 있던 글은 그대로, 커서도 제자리)
+// 한글을 조합하는 중(ㅎ→하→한)에는 자르면 입력이 꼬여서, 조합이 끝난 뒤에 맞춰요
 const limits = [[form.to, CARD_LIMIT.name], [form.from, CARD_LIMIT.name], [form.m, CARD_LIMIT.message]];
+const lastOk = new Map(limits.map(([field]) => [field, field.value])); // 칸마다 마지막으로 괜찮았던 글
 function enforceLimits() {
-  for (const [field, max] of limits) if (charCount(field.value) > max) field.value = cutChars(field.value, max);
+  for (const [field, max] of limits) {
+    const now = field.value, before = lastOk.get(field);
+    if (charCount(now) <= max) { lastOk.set(field, now); continue; }
+    // 이전 글과 비교해서 앞·뒤로 같은 부분을 빼면 → 그 사이가 새로 넣은 부분
+    let pre = 0;
+    while (pre < before.length && pre < now.length && before[pre] === now[pre]) pre++;
+    let suf = 0;
+    while (suf < before.length - pre && suf < now.length - pre && before[before.length - 1 - suf] === now[now.length - 1 - suf]) suf++;
+    // 이모지 같은 두 칸짜리 글자 한가운데서 끊기지 않게 경계를 살짝 물려요
+    const isHigh = c => c >= 0xd800 && c <= 0xdbff, isLow = c => c >= 0xdc00 && c <= 0xdfff;
+    if (pre > 0 && isHigh(now.charCodeAt(pre - 1))) pre--;
+    if (suf > 0 && isLow(now.charCodeAt(now.length - suf))) suf--;
+    const head = now.slice(0, pre), tail = now.slice(now.length - suf);
+    const room = Math.max(0, max - charCount(head + tail));
+    const added = cutChars(now.slice(pre, now.length - suf), room);
+    field.value = head + added + tail;
+    const caret = head.length + added.length;
+    field.setSelectionRange(caret, caret);
+    lastOk.set(field, field.value);
+  }
 }
 
 // 미리보기 편지

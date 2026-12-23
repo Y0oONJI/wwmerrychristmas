@@ -35,9 +35,16 @@ function cancelSVG() {
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const CARD_LIMIT = { name: 5, message: 200 }; // 이름·메시지 최대 글자 수 (이름은 편지 한 줄에 딱 맞게 5글자)
 
-// 글자 수 세기·자르기 — 보내는 쪽과 받는 쪽이 똑같이 '눈에 보이는 글자' 단위로 (이모지도 한 글자, 반쪽으로 안 잘려요)
-const charCount = text => [...text].length;
-const cutChars = (text, max) => { const chars = [...text]; return chars.length > max ? chars.slice(0, max).join("") : text; };
+// 글자 수 세기·자르기 — 보내는 쪽과 받는 쪽이 똑같이 '눈에 보이는 글자' 단위로
+// 🇰🇷 국기 · 👨‍👩‍👧 가족 · 피부색 이모지처럼 여러 조각이 합쳐진 것도 한 글자로 세고, 반쪽으로 안 잘라요.
+// 맥에서 복사한 한글은 자음·모음이 따로 들어와 있을 때가 있어서(NFD) 먼저 한 글자로 합쳐요(NFC)
+const graphemeSeg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("ko", { granularity: "grapheme" }) : null;
+const graphemes = text => {
+  const t = text.normalize("NFC");
+  return graphemeSeg ? Array.from(graphemeSeg.segment(t), s => s.segment) : [...t]; // 아주 옛날 브라우저는 조금 덜 정확하게
+};
+const charCount = text => graphemes(text).length;
+const cutChars = (text, max) => { const g = graphemes(text); return g.length > max ? g.slice(0, max).join("") : text.normalize("NFC"); };
 
 // 링크 안의 글자 ↔ 카드 내용 바꾸기 (한글도 깨지지 않게)
 // 카드 내용 = { w: 작품 번호, to: 받는 사람, from: 보내는 사람, m: 메시지, t: 쓴 날짜 "2026-12-21" }
@@ -59,10 +66,13 @@ const todayISO = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-// 날짜 모양 + 있을 수 있는 달·일인지까지 (링크를 손으로 고쳐 "2026-13-40" 같은 게 들어와도 소인이 깨지지 않게)
+// 날짜 모양 + 달력에 진짜 있는 날인지까지 (링크를 손으로 고쳐 "2026-13-40" · "2026-02-31" 같은 게 들어와도 소인이 깨지지 않게)
 const isISODate = t => {
   const m = typeof t === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
-  return !!m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31;
+  if (!m) return false;
+  const [y, mo, d] = [+m[1], +m[2], +m[3]];
+  const date = new Date(y, mo - 1, d);                // 없는 날이면 다음 달로 넘어가서 숫자가 달라져요
+  return y >= 2020 && y <= 2100 && date.getFullYear() === y && date.getMonth() === mo - 1 && date.getDate() === d;
 };
 const formatDate = t => (isISODate(t) ? t.replace(/-/g, ". ") : "");
 
