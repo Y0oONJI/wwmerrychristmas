@@ -26,13 +26,16 @@ if (!w) {
   // 영상이 있으면 맨 위에 영상, 그 아래에 이미지들. 재생 전 화면은 영상 첫 장면
   // (#t=0.001 — 아이폰 사파리도 첫 장면을 그려두게. poster 를 따로 적으면 그 그림으로)
   // 목록·카드·공유 이미지는 늘 images 의 첫 장을 써요
-  // 웹사이트는 맨 위에 창으로 넣고(임베드), 바로 아래 '새 창으로 보기' 버튼
+  // 웹사이트는 맨 위에 창으로 넣고(임베드), '새 창으로 보기'는 PC 에선 왼쪽 설명 칸, 휴대폰에선 맨 위 안내 줄에
   // 우리 사이트 안에 올린 작가 페이지는 sandbox 로 따로 떼어둬요 (우리 사이트 저장값·주소를 못 건드리게)
   const siteEmbed = site ? `
+      <div class="site-note">
+        <p>PC에서 보는 걸 추천해요</p>
+        <a class="site-open" href="${esc(site)}" target="_blank" rel="noopener noreferrer">새 창으로 보기 <span aria-hidden="true">↗</span></a>
+      </div>
       <figure class="site-embed">
         <iframe src="${esc(site)}" title="${esc(w.title)} — 웹사이트" loading="lazy"
           sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox${siteOurs ? "" : " allow-same-origin"}"></iframe>
-        <a class="site-btn" href="${esc(site)}" target="_blank" rel="noopener noreferrer">새 창으로 보기 <span aria-hidden="true">↗</span></a>
       </figure>` : "";
   const media = [
     siteEmbed,
@@ -50,6 +53,7 @@ if (!w) {
           <h1 class="title">${esc(w.title)}</h1>
           <p class="artist">${esc(w.artist)}</p>
           ${handles.length ? `<p class="artist-handle">${handles.map(h => "@" + esc(h)).join(" · ")}</p>` : ""}
+          ${site ? `<a class="site-link" href="${esc(site)}" target="_blank" rel="noopener noreferrer">새 창으로 보기 <span aria-hidden="true">↗</span></a>` : ""}
           <p class="desc">${esc(w.description)}</p>
           <div class="actions">
             <a class="send-btn" href="send.html?w=${id}">카드 보내기</a>

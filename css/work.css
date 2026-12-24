@@ -49,10 +49,17 @@ body { background: var(--bg); display: flex; flex-direction: column; min-height:
 
 .detail .images { padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-6); }
 /* 작품 웹사이트 (data/works.js 의 site) — 한 화면 높이의 창 + 아래 '새 창으로 보기' */
-.detail .site-embed { margin: 0; display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-3); }
-.detail .site-embed iframe { display: block; width: 100%; height: calc(100vh - var(--header-h) - var(--sp-6) * 2 - 3em); border: 1px solid var(--line); background: #fff; }
-.detail .site-btn { font-size: var(--fs-2); color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
-.detail .site-btn:hover { color: var(--sub); }
+.detail .site-embed { margin: 0; }
+.detail .site-embed iframe { display: block; width: 100%; height: calc(100vh - var(--header-h) - var(--sp-6) * 2); border: 1px solid var(--line); background: #fff; }
+/* '새 창으로 보기' — 카드 보내기(검정)·공유하기(테두리) 다음의 세 번째 단계: 밑줄 글자 링크 */
+.detail .site-link, .detail .site-open {
+  font-size: var(--fs-2); color: var(--text);
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px;
+}
+.detail .site-link { display: inline-block; margin-top: var(--sp-4); }
+.detail .site-link:hover, .detail .site-open:hover { color: var(--sub); }
+/* 휴대폰: 맨 위 안내 — 설명 글처럼 연하게 "PC에서 보는 걸 추천해요" + 새 창으로 보기 (PC 에선 숨김) */
+.detail .site-note { display: none; }
 .detail .images video { display: block; width: 100%; max-height: calc(100vh - var(--header-h) - var(--sp-6) * 2); margin: 0 auto; background: #000; }
 .detail .images img { display: block; max-width: 100%; max-height: calc(100vh - var(--header-h) - var(--sp-6) * 2); width: auto; height: auto; margin: 0 auto; } /* 한 화면 안에 다 보이게 */
 /* 흰 종이 같은 밝은 작품도 배경과 구분되게 — 있는 듯 없는 듯한 테두리 + 아주 옅게 퍼지는 그림자 (어두운 작품엔 거의 티 안 나요) */
@@ -69,6 +76,12 @@ body { background: var(--bg); display: flex; flex-direction: column; min-height:
   .detail .text-inner { position: static; }
   .detail .images { padding: var(--gutter); gap: var(--sp-4); }
   .detail .site-embed iframe { height: 70vh; } /* 폰: 창 아래로도 손가락 스크롤이 닿게 조금 낮게 */
+  .detail .site-link { display: none; }       /* 폰은 맨 위 안내 줄에 있어서 */
+  .detail .site-note {
+    display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3);
+    font-family: var(--font-title); font-size: var(--fs-2); color: var(--sub);
+  }
+  .detail .site-open { flex: none; }
 
   /* 카드 보내기 · 공유 버튼을 화면 아래에 고정 — 사진을 보다가도 바로 누를 수 있게 (되돌리려면 이 묶음만 지우면 돼요) */
   .detail .actions {
