@@ -4,5 +4,5 @@
 // 이름이 많은 칸(9명 이상)은 한 줄을 통째로 쓰고, 이름을 여러 줄로 나눠서 보여줘요.
 const credits = [
   { role: "Artists",    names: "works" },   // 참여자 — 작품을 낸 사람들 (data/works.js 에서 자동)
-  { role: "Web Design & Development", names: ["윤지"] },
+  { role: "Web Design & Development", names: ["OiN0oJY"] },
 ];

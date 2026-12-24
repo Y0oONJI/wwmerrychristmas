@@ -107,7 +107,7 @@ const works = [
   // 10
   {
     title: "Please Put the Gift in Here!",
-    artist: "OiN0oJY",
+    artist: "Ohoooh",
     size: 0.6, // 목록 썸네일 작게
     color: ["#AEDBCD", "#FFF0A8"], // 바깥 민트(선물 넣는 주머니) · 안쪽 밝은 노랑
     shape: ["square", "circle"],   // 민트 네모 안에 노랑 동그라미
