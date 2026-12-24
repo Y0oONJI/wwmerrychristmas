@@ -199,7 +199,8 @@ works.forEach((w, i) => {
   card.style.setProperty("--drop", (r() * LOOSE.drop).toFixed(2));
   card.style.justifySelf = ["start", "center", "end"][Math.floor(r() * 3)];
   const capRight = r() < 0.5;                                   // 이름표를 왼쪽/오른쪽 중 어디에
-  const corner = ["tl", "tr", "bl", "br"][Math.floor(r() * 4)]; // 장식이 붙는 모서리
+  const rolledCorner = ["tl", "tr", "bl", "br"][Math.floor(r() * 4)]; // 주사위는 늘 굴려요
+  const corner = ["tl", "tr", "bl", "br"].includes(w.corner) ? w.corner : rolledCorner; // 장식이 붙는 모서리 — 작품에 corner 를 적으면 그 모서리로
   card.innerHTML = `
     <div class="paper">
       ${thumbOf(w) ? `<img src="${esc(thumbOf(w))}" alt="${esc(w.title)}" loading="lazy">` : `<div class="placeholder"></div>`}
