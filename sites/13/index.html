@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Weight of Light — 빛의 무게</title>
+<style>
+:root{color-scheme:dark;--bg:#131414;--fg:#eeece4;--muted:#a8a9a2;--line:#353735}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 system-ui,-apple-system,sans-serif}
+main{max-width:1600px;min-height:100svh;display:grid;grid-template-columns:minmax(200px,.8fr) minmax(0,1.65fr) minmax(235px,.8fr);grid-template-rows:auto 1fr;gap:26px;align-items:center;padding:clamp(18px,3vw,52px);margin:auto}
+header{grid-column:1/-1;grid-row:1;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:13px}
+.mono{font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.10em;text-transform:uppercase;color:var(--muted)}
+.left{grid-row:2;grid-column:1;align-self:end}.right{grid-row:2;grid-column:3;align-self:end}
+h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(32px,4vw,62px);line-height:1.04;letter-spacing:-.05em;margin:13px 0 22px}p{font-size:14px;color:#bfc0b8;line-height:1.8;word-break:keep-all;margin:0 0 20px}
+.stage{grid-row:2;grid-column:2;position:relative;align-self:center;justify-self:center;width:100%;max-width:650px;aspect-ratio:4/5;border:1px solid #3b3e39;background:radial-gradient(ellipse at 40% 34%,var(--bg-light,#292a27) 0%,var(--bg-mid,#1d1e1d) 39%,var(--letter,#141515) 90%);overflow:hidden;box-shadow:0 22px 62px #0007}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.stage-head[hidden],.stage-foot[hidden]{display:none!important}.stage-head,.stage-foot{position:absolute;left:5.4%;right:5.4%;pointer-events:none}
+.stage-head{top:4.6%;display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid #63655c66}
+.stage-foot{bottom:3.5%;font-family:Georgia,serif;line-height:.95;font-size:clamp(26px,4.1vw,60px);letter-spacing:-.045em}
+.stage-foot em{font-weight:400}.stage-foot small{display:block;letter-spacing:.1em;font:10px/1.5 ui-monospace,monospace;color:var(--muted);margin-top:11px;padding-top:10px;border-top:1px solid #63655c66}
+.flex{display:flex;justify-content:space-between;gap:10px;align-items:center}.status{margin-bottom:8px;font-size:11px;color:var(--muted)}
+.track{height:2px;background:#373934;margin-bottom:17px}.fill{height:100%;background:#dfded2;width:0%}
+label{display:block;margin-top:14px}.reading{font:12px ui-monospace,monospace;color:#eeece4}
+input[type=range]{width:100%;accent-color:#e5e1d1;margin:9px 0 4px}
+.material{width:100%;margin-top:8px;background:#222421;border:1px solid #484a44;padding:8px;color:#eee;appearance:auto;font:12px system-ui}.colors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.colors label{margin-top:5px}.colors input{width:100%;height:30px;padding:2px;background:#222421;border:1px solid #555;display:block;margin-top:6px;cursor:pointer}.controls{margin-top:17px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{background:transparent;color:#eeece4;border:1px solid #464943;padding:11px 8px;font:11px/1.4 ui-monospace,SFMono-Regular,monospace;letter-spacing:.02em;cursor:pointer;text-align:center}
+button:hover,button:focus-visible{background:#30322f;border-color:#888b80;outline:0}button:disabled{opacity:.4}
+.primary{background:#e7e6dc;color:#151614;border-color:#e7e6dc;grid-column:1/-1}.primary:hover,.primary:focus-visible{background:white;color:#111}
+.wide{grid-column:1/-1}.help{margin-top:15px;font-size:12px;color:#b2b4ac;line-height:1.65}.footnote{font-size:10px;color:#8a8d86}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(210px,.52fr);gap:20px}.stage{grid-column:1;grid-row:2/4}.left{grid-column:2;grid-row:2;align-self:start}.right{grid-column:2;grid-row:3}.stage-foot{font-size:clamp(26px,5vw,56px)}}
+@media(max-width:650px){main{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:16px}.stage{max-width:none;order:1}.left{order:2}.right{order:3}.stage-foot{font-size:11vw}h1{font-size:41px;margin:0 0 10px}.left p{margin:0 0 7px}.controls{grid-template-columns:1fr 1fr}.stage-head{font-size:9px}}
+</style></head><body>
+<main><header class="mono"><span>THE MATERIALITY OF CHRISTMAS</span><span>2026.12.24</span></header>
+<section class="left"><div class="mono">Material study / 02</div><h1>빛의 무게.</h1><p>한 점의 빛이 사라진 뒤에도 그 자리는 물질로 남는다. 베들레헴의 별을 따라 흐르는 밀랍은 열과 중력, 시간이 남긴 기록이다.</p><p>매번 다른 형태, 누구의 손이 닿았는가에 따라 달라지는 흔적.</p></section>
+<div class="stage" id="stage">
+<canvas id="art" width="1200" height="1500" tabindex="0" aria-label="3차원 밀랍 조각. 드래그해 회전하고 클릭해 파낼 수 있습니다."></canvas>
+<div class="stage-head mono" hidden><span>WAX / HEAT / GRAVITY</span><span id="edition">MOLD 01</span></div>
+<div class="stage-foot" hidden>The Weight<br><em>of Light.</em><small>A LIGHT LEAVES A TRACE.</small></div>
+</div>
+<section class="right"><div class="flex status mono"><span id="phase">INITIALISING</span><span id="progress">0%</span></div><div class="track"><div id="fill" class="fill"></div></div>
+<label class="mono" for="visc"><span class="flex"><span>점도 / VISCOSITY</span><span class="reading" id="viscVal">55</span></span></label><input type="range" id="visc" min="0" max="100" value="55">
+<label class="mono" for="size"><span class="flex"><span>방울 크기 / DROP SIZE</span><span class="reading" id="sizeVal">48</span></span></label><input type="range" id="size" min="0" max="100" value="48">
+<label class="mono" for="material">MATERIAL / 재질</label><select id="material" class="material"><option value="0">밀랍 / Wax</option><option value="1">도자기 / Porcelain</option><option value="2">금속 / Metal</option><option value="3">투명 유리 / Clear glass</option></select>
+<div class="colors"><label class="mono" for="starColor">별 색상<input type="color" id="starColor" value="#ede9dc"></label><label class="mono" for="paperColor">편지 색상<input type="color" id="paperColor" value="#141515"></label></div><div class="controls"><button id="pour" class="primary">NEW POUR</button><button id="pause">FREEZE</button><button id="face">RESET VIEW</button><button id="orbit">AUTO ROTATE</button><button id="save" class="wide">SAVE YOUR TRACE</button></div>
+<p class="help">별은 자유롭게 회전합니다. 드래그하면 자동 회전이 멈추고, 짧게 클릭하면 표면을 파낼 수 있습니다. 점도와 방울 크기를 바꾸면 매번 다른 별이 만들어집니다.</p><p class="footnote" id="marks">CARVED MARKS / 0</p></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('art'),ctx=canvas.getContext('2d');
+const SW=720,SH=900,ASPECT=SW/SH,S=.84;
+const buf=document.createElement('canvas');buf.width=SW;buf.height=SH;
+const bctx=buf.getContext('2d'),image=bctx.createImageData(SW,SH),depth=new Float32Array(SW*SH),backDepth=new Float32Array(SW*SH),frontNX=new Float32Array(SW*SH),frontNY=new Float32Array(SW*SH),frontNZ=new Float32Array(SW*SH);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const smooth=(a,b,x)=>{const s=clamp((x-a)/(b-a),0,1);return s*s*(3-2*s)};
+const norm=(x,y,z)=>{let d=Math.hypot(x,y,z)||1;return [x/d,y/d,z/d]};
+let viscosity=+$('visc').value/100,drop=+$('size').value/100,material=0,starColor=[.929,.914,.863],paperColor='#141515';
+let seed=1,edition=0,marks=[],rays=[],beads=[],t=0,playing=true,last=performance.now(),lastDraw=0;
+let ax=.26,ay=-.38,userOrbit=false,drag=null,geometryDirty=true,viewDirty=true;
+const U=192,V=96, mainCount=U*(V+1),MAX=mainCount+6500;
+const P=new Float32Array(MAX*3),N=new Float32Array(MAX*3),Q=new Float32Array(MAX*9),localCavity=new Float32Array(MAX);
+let tris=[],nVerts=0;
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let k=Math.imul(a^(a>>>15),1|a);k^=k+Math.imul(k^(k>>>7),61|k);return ((k^(k>>>14))>>>0)/4294967296}}
+function reset(newSeed=true,resetTime=true){
+ if(newSeed){seed=Math.floor(Math.random()*0x7fffffff);edition++;marks=[];}
+ let r=rng(seed);
+ // Six real axes: +/-X, +/-Y and +/-Z. Every axis carries a tapered material deposit.
+ const axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+ rays=axes.map((d,i)=>({dir:d,length:([.78,.78,.95,.92,.77,.77][i])*(.985+.03*r()),delay:.08+.08*r(),spread:.98+.04*r()}));
+ beads=[];for(let i=0;i<10;i++){let a=r()*Math.PI*2,rad=.28+.50*r(),y=-.10-.67*r(),z=(r()-.5)*.45,rr=.014+.020*r();beads.push({x:Math.cos(a)*rad,y,z,r:rr,delay:.6+.30*r(),fall:.045+.13*r(),elong:.8+.6*r()})}
+ if(resetTime){t=0;playing=true;}
+ $('edition').textContent='MOLD '+String(edition).padStart(2,'0');$('marks').textContent='CARVED MARKS / '+marks.length;
+ geometryDirty=true;viewDirty=true;
+}
+function radius(dx,dy,dz,withCarve=true){
+ const baseFinal=(.22+.035*viscosity+.035*drop)*(material===3?1.03:1);
+ const core=baseFinal*(.035+.965*smooth(0,.31,t));
+ if(t<.085)return Math.max(.012,core*(1+.025*dy));
+ // A smooth concave octahedral star: the six directions share one surface.
+ // Unlike separately blended cones, this avoids bulging petal roots and secondary horns.
+ const pp=.71+.045*viscosity,ee=(material===0?.065:material===1?.042:material===2?.026:.032)+.016*drop;
+ const softabs=v=>(Math.sqrt(v*v+ee*ee)-ee)/(Math.sqrt(1+ee*ee)-ee);
+ let sum=0;
+ for(const ray of rays){
+  const d=dx*ray.dir[0]+dy*ray.dir[1]+dz*ray.dir[2];
+  if(d<=0)continue;
+  const length=core+(ray.length-core)*smooth(ray.delay,Math.min(1,ray.delay+.83),t);
+  sum+=Math.pow(softabs(d)/Math.max(.015,length),pp);
+ }
+ const star=Math.pow(Math.max(sum,1e-9),-1/pp);
+ let r=core+(star-core)*smooth(.085,.31,t);
+ // Shallow flowing channels in the triangular faces, with a clean six-tip perimeter.
+ // They fade to zero at the edges and near the points; no extra protruding lobes.
+ const l1=Math.abs(dx)+Math.abs(dy)+Math.abs(dz)||1;
+ const u=Math.abs(dx)/l1,v=Math.abs(dy)/l1,w=Math.abs(dz)/l1;
+ const envelope=smooth(0,.08,Math.min(u,v,w));
+ const k=seed%100*.18;
+ const groove=q=>Math.exp(-Math.pow((q-.15)/.037,2))-.56*Math.exp(-Math.pow((q-.207)/.055,2));
+ const relief=(groove(u+.025*Math.sin(v*9+k))+.86*groove(v+.023*Math.sin(w*8-k))+.74*groove(w+.021*Math.sin(u*10+k*.7)));
+ const amplitude=(material===0?.015:material===1?.013:material===2?.010:.011)*(.80+.45*drop);
+ r-=smooth(.29,.87,t)*amplitude*envelope*relief;
+ const flow=Math.sin(dx*5+dy*3+dz*4+k)*Math.sin(dy*6-dz*3+k*.9);
+ r+=smooth(.28,.85,t)*(.0018+.0025*drop)*envelope*flow;
+ if(withCarve){for(const mark of marks){let f=1-(dx*mark.d[0]+dy*mark.d[1]+dz*mark.d[2]);r-=mark.depth*Math.exp(-f/(mark.width*mark.width*.5));}}
+ return Math.max(.014,r);
+}
+function cavity(dx,dy,dz){let s=0;for(const m of marks){const f=1-(dx*m.d[0]+dy*m.d[1]+dz*m.d[2]);s+=m.depth*Math.exp(-f/(m.width*m.width*.5));}return s}
+let indexGroups=[];
+function makeSurface(u,v,vertex,center=[0,0,0]){
+ let begin=nVerts; if(begin+u*(v+1)>MAX)return;
+ for(let j=0;j<=v;j++){
+  let th=Math.PI*j/v,sy=Math.cos(th),cr=Math.sin(th);
+  for(let i=0;i<u;i++){let ph=2*Math.PI*i/u,d=[Math.cos(ph)*cr,sy,Math.sin(ph)*cr],res=vertex(d),k=nVerts++;
+   P[3*k]=res[0];P[3*k+1]=res[1];P[3*k+2]=res[2];localCavity[k]=res[3]||0;
+  }
+ }
+ function pAt(i,j){return begin+clamp(j,0,v)*u+(i+u)%u;}
+ for(let j=0;j<=v;j++)for(let i=0;i<u;i++){
+  let k=pAt(i,j),a=pAt(i-1,j),b=pAt(i+1,j),l=pAt(i,j-1),m=pAt(i,j+1);
+  let ux=P[b*3]-P[a*3],uy=P[b*3+1]-P[a*3+1],uz=P[b*3+2]-P[a*3+2];
+  let vx=P[m*3]-P[l*3],vy=P[m*3+1]-P[l*3+1],vz=P[m*3+2]-P[l*3+2];
+  let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+  let xx=P[k*3]-center[0],yy=P[k*3+1]-center[1],zz=P[k*3+2]-center[2];
+  if(Math.hypot(nx,ny,nz)<1e-8){nx=xx;ny=yy;nz=zz;}
+  let sign=nx*xx+ny*yy+nz*zz<0?-1:1,le=Math.hypot(nx,ny,nz)||1;
+  N[k*3]=nx/le*sign;N[k*3+1]=ny/le*sign;N[k*3+2]=nz/le*sign;
+ }
+ for(let j=0;j<v;j++)for(let i=0;i<u;i++){let a=pAt(i,j),b=pAt(i+1,j),d=pAt(i,j+1),e=pAt(i+1,j+1);tris.push(a,d,b,b,d,e);}
+}
+function rebuild(){
+ tris=[];nVerts=0;
+ if(t>.002)makeSurface(U,V,d=>{let [x,y,z]=d,r=radius(x,y,z);return [x*r,y*r,z*r,cavity(x,y,z)]});
+ // Detached beads are genuine spherical meshes, and drip under gravity while they cool.
+ for(const b of beads){let grow=smooth(b.delay,b.delay+.12,t);if(grow<.02)continue;
+  let r=b.r*(.65+.85*drop)*grow;const x=b.x,y=b.y-b.fall*(1.25-viscosity)*smooth(b.delay,1,t),z=b.z;
+  if(Math.hypot(x,y,z)<radius(...norm(x,y,z),false)+r*.6)continue;
+  makeSurface(18,12,d=>[x+d[0]*r,y+d[1]*r*(.85+.42*(1-viscosity)+b.elong*.15),z+d[2]*r*.82,0],[x,y,z]);
+ }
+ geometryDirty=false;viewDirty=true;
+}
+function rotation(){const cx=Math.cos(ax),sx=Math.sin(ax),cy=Math.cos(ay),sy=Math.sin(ay);return [cy,0,-sy,sy*sx,cx,cy*sx,sy*cx,-sx,cy*cx]}
+function inverse(R,x,y,z){return [R[0]*x+R[1]*y+R[2]*z,R[3]*x+R[4]*y+R[5]*z,R[6]*x+R[7]*y+R[8]*z]}
+function vertices(){
+ const R=rotation(),key=[-.42,.52,.75],fill=[.79,-.30,.53],half=[-.225,.278,.934];
+ for(let i=0;i<nVerts;i++){
+  const p=i*3,q=i*9,x=P[p],y=P[p+1],z=P[p+2];
+  const nx=N[p],ny=N[p+1],nz=N[p+2];
+  const wx=R[0]*x+R[3]*y+R[6]*z,wy=R[1]*x+R[4]*y+R[7]*z,wz=R[2]*x+R[5]*y+R[8]*z;
+  const a=R[0]*nx+R[3]*ny+R[6]*nz,b=R[1]*nx+R[4]*ny+R[7]*nz,d=R[2]*nx+R[5]*ny+R[8]*nz;
+  Q[q]=(wx*S/ASPECT+1)*SW*.5;Q[q+1]=(1-wy*S)*SH*.5;Q[q+2]=wz;Q[q+6]=d;Q[q+7]=a;Q[q+8]=b;
+  let nd=Math.max(0,a*key[0]+b*key[1]+d*key[2]),fd=Math.max(0,a*fill[0]+b*fill[1]+d*fill[2]),halfDot=Math.max(0,a*half[0]+b*half[1]+d*half[2]);
+  let shade=.32+.61*nd+.19*fd,glint=Math.pow(halfDot,27)*.18;
+  if(material===1){shade=.37+.57*nd+.18*fd;glint=Math.pow(halfDot,70)*.32;}
+  if(material===2){let stripe=Math.pow(.5+.5*Math.sin(a*5+b*2.5),3);shade=.18+.40*nd+.20*fd+.52*stripe;glint=Math.pow(halfDot,80)*.65}
+  if(material===3){shade=.34+.30*nd+.13*fd;glint=.38*Math.pow(1-Math.max(0,d),2)+Math.pow(halfDot,37)*.27}
+  const oc=1-.31*smooth(.001,.065,localCavity[i]);
+  for(let j=0;j<3;j++)Q[q+3+j]=clamp((starColor[j]*shade+glint)*oc,0,1)*255;
+ }
+}
+function raster(ia,ib,ic){
+ let a=ia*9,b=ib*9,c=ic*9;
+ if(material!==3&&Q[a+6]<-.1&&Q[b+6]<-.1&&Q[c+6]<-.1)return;
+ let ax=Q[a],ay=Q[a+1],bx=Q[b],by=Q[b+1],cx=Q[c],cy=Q[c+1];
+ let den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(den)<.00001)return;
+ let l=Math.max(0,Math.floor(Math.min(ax,bx,cx))),r=Math.min(SW-1,Math.ceil(Math.max(ax,bx,cx))),u0=Math.max(0,Math.floor(Math.min(ay,by,cy))),d0=Math.min(SH-1,Math.ceil(Math.max(ay,by,cy))),inv=1/den;
+ for(let y=u0;y<=d0;y++)for(let x=l;x<=r;x++){
+  let px=x+.5,py=y+.5,u=((by-cy)*(px-cx)+(cx-bx)*(py-cy))*inv,v=((cy-ay)*(px-cx)+(ax-cx)*(py-cy))*inv,w=1-u-v;
+  if(u<-.0001||v<-.0001||w<-.0001)continue;
+  let z=u*Q[a+2]+v*Q[b+2]+w*Q[c+2],idx=y*SW+x;
+  if(material===3&&z<backDepth[idx])backDepth[idx]=z;if(z<=depth[idx])continue;depth[idx]=z;{frontNX[idx]=u*Q[a+7]+v*Q[b+7]+w*Q[c+7];frontNY[idx]=u*Q[a+8]+v*Q[b+8]+w*Q[c+8];frontNZ[idx]=u*Q[a+6]+v*Q[b+6]+w*Q[c+6];}let o=idx*4,grain=((x*131+y*67)%9-4)*.22;
+  image.data[o]=u*Q[a+3]+v*Q[b+3]+w*Q[c+3]+grain;
+  image.data[o+1]=u*Q[a+4]+v*Q[b+4]+w*Q[c+4]+grain;
+  image.data[o+2]=u*Q[a+5]+v*Q[b+5]+w*Q[c+5]+grain;
+  image.data[o+3]=255;
+ }
+}
+function environment(x,y,z,rough){
+ // Smooth studio softboxes plus black flags. Reflection shapes depend on surface normals.
+ const box=(cx,cy,wx,wy)=>Math.exp(-Math.pow((x-cx)/wx,4)-Math.pow((y-cy)/wy,4));
+ const broad=box(-.60,.56,.38+rough,.42+rough)*1.03;
+ const rim=box(.84,.19,.10+rough,.66+rough)*.88;
+ const top=box(.10,.94,.55+rough,.12+rough)*.80;
+ const bounce=box(-.12,-.88,.76+rough,.16+rough)*.30;
+ return .065+.06*(y+1)+broad+rim+top+bounce;
+}
+function materialPass(){
+ const rgb=starColor.map(c=>Math.pow(c,2.2));
+ const output=c=>255*Math.pow(clamp(c,0,1),1/2.2);
+ for(let i=0;i<SW*SH;i++){
+  if(depth[i]<-1e9)continue;
+  let o=i*4,nx=frontNX[i],ny=frontNY[i],nz=frontNZ[i],len=Math.hypot(nx,ny,nz)||1;
+  nx/=len;ny/=len;nz/=len;
+  const nd=clamp(nx*(-.46)+ny*.58+nz*.67,0,1),fd=clamp(nx*.72+ny*(-.18)+nz*.66,0,1);
+  const rim=Math.pow(clamp(1-nz,0,1),2);
+  const rx=2*nz*nx,ry=2*nz*ny,rz=2*nz*nz-1;
+  const env=environment(rx,ry,rz,material===0?.21:material===1?.055:.015);
+  let diffuse=.16+.60*nd+.17*fd;
+  let spec,metal=0;
+  if(material===0){
+   // Broad, soft highlight and warm wax-like subsurface fill.
+   diffuse=.22+.48*nd+.17*fd+.07*rim;spec=env*(.035+.028*rim);
+  }else if(material===1){
+   diffuse=.25+.51*nd+.15*fd;spec=env*(.20+.16*rim);
+  }else{
+   diffuse=.025+.07*nd;spec=env*.83;metal=.94;
+  }
+  for(let k=0;k<3;k++){
+   let base=rgb[k],tint=material===0?(k===0?1.035:k===2?.93:1):1;
+   image.data[o+k]=output(base*diffuse*tint+spec*((1-metal)+metal*base));
+  }
+ }
+}
+function glassPass(){
+ const bg=hexRgb(paperColor);
+ for(let i=0;i<SW*SH;i++){
+   if(depth[i]<-1e9||backDepth[i]>1e9)continue;
+   let o=i*4,x=i%SW,y=Math.floor(i/SW),nx=frontNX[i],ny=frontNY[i],nz=Math.abs(frontNZ[i]);let len=Math.hypot(nx,ny,nz)||1;nx/=len;ny/=len;nz/=len;
+   let th=clamp((depth[i]-backDepth[i])*1.22,0,2.2);
+   const f=.042+.958*Math.pow(1-nz,5);
+   let refractX=x-nx*th*45,refractY=y+ny*th*45;
+   let spot=clamp(1-Math.hypot((refractX-SW*.40)/(SW*1.05),(refractY-SH*.34)/(SH*1.03)),0,1);
+   let lines=.5*Math.sin(refractX*.55+refractY*.7);
+   const transmission=clamp(.93-.12*th,.60,.98);
+   let highlight=environment(2*nz*nx,2*nz*ny,2*nz*nz-1,.025)*.48;
+   let strip=Math.pow(Math.max(0,1-Math.abs(nx+.58)*3.5),4)*.18+Math.pow(Math.max(0,1-Math.abs(ny-.65)*3.5),4)*.13;
+   let opacity=clamp(.22+th*.12+f*.77+highlight*.55+strip*.48,.22,.98);
+   for(let k=0;k<3;k++){
+    let behind=clamp(bg[k]+spot*20+lines,0,255);
+    let absorption=Math.exp(-th*(1-starColor[k])*1.05);
+    let reflected=255*(.60+.40*starColor[k]);
+    let caustic=Math.pow(Math.max(0,1-Math.abs(nx*1.4-ny*.6-.2)*2.4),2)*(.10+.10*th);let col=behind*absorption*transmission*(1-f)+reflected*f+255*(highlight+strip+caustic)*.96;
+    image.data[o+k]=clamp(col,0,255);
+   }
+   image.data[o+3]=Math.round(opacity*255);
+ }
+}
+
+function draw(){if(geometryDirty)rebuild();vertices();image.data.fill(0);depth.fill(-1e10);if(material===3)backDepth.fill(1e10);
+ for(let i=0;i<tris.length;i+=3)raster(tris[i],tris[i+1],tris[i+2]);
+ if(material===3)glassPass();else materialPass();
+ bctx.putImageData(image,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(buf,0,0,canvas.width,canvas.height);viewDirty=false;
+}
+function hit(ex,ey){const rect=canvas.getBoundingClientRect(),x=((ex-rect.left)/rect.width*2-1)*ASPECT/S,y=(1-(ey-rect.top)/rect.height*2)/S,R=rotation();
+ for(let wz=1.7;wz>-1.7;wz-=.009){let p=inverse(R,x,y,wz),r=Math.hypot(...p);if(r<.0001)continue;let d=p.map(k=>k/r);if(r<=radius(...d))return d;}return null;
+}
+function carve(ex,ey){let d=hit(ex,ey);if(!d)return;marks.push({d,depth:.08+.025*drop,width:.105+.035*drop});$('marks').textContent='CARVED MARKS / '+marks.length;geometryDirty=true;viewDirty=true;draw()}
+function status(){let pc=Math.round(t*100);$('progress').textContent=pc+'%';$('fill').style.width=pc+'%';$('phase').textContent=playing?'MOLTEN / FLOWING':t>=1?'SOLID / CARVE':'COOLED / STILL';$('pause').textContent=playing?'FREEZE':t<1?'CONTINUE':'SOLID';$('pause').disabled=t>=1;}
+function frame(now){let dt=Math.min((now-last)/1000,.15);last=now;
+ if(playing){t=Math.min(1,t+dt/7.5);if(t===1)playing=false;geometryDirty=true;status();}
+ if(!userOrbit&&!drag){ay+=dt*.26;ax+=dt*.11;viewDirty=true;}
+ if((geometryDirty||viewDirty)&&now-lastDraw>40){draw();lastDraw=now;}
+ requestAnimationFrame(frame);
+}
+$('pour').onclick=()=>{userOrbit=false;reset(true,true);last=performance.now();status()};
+$('pause').onclick=()=>{if(t<1)playing=!playing;status()};
+$('orbit').onclick=()=>{userOrbit=false;viewDirty=true};
+$('face').onclick=()=>{ax=.08;ay=-.10;userOrbit=true;viewDirty=true;draw()};
+for(const id of ['visc','size'])$(id).addEventListener('input',()=>{viscosity=+$('visc').value/100;drop=+$('size').value/100;$('viscVal').textContent=$('visc').value;$('sizeVal').textContent=$('size').value;reset(false,false);draw()});
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;e.preventDefault();drag={x:e.clientX,y:e.clientY,ax,ay,moved:false};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5)drag.moved=true;if(drag.moved){userOrbit=true;ay=drag.ay+dx*.009;ax=drag.ax+dy*.009;viewDirty=true;}});
+canvas.addEventListener('pointerup',e=>{if(!drag)return;if(!drag.moved)carve(e.clientX,e.clientY);drag=null;});
+canvas.addEventListener('pointercancel',()=>{drag=null});
+canvas.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();userOrbit=true;ay+=(e.key==='ArrowRight'?.15:e.key==='ArrowLeft'?-.15:0);ax+=(e.key==='ArrowDown'?.15:e.key==='ArrowUp'?-.15:0);viewDirty=true;}});
+function hexRgb(hex){return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]}
+function tone(hex,amount){return '#'+hexRgb(hex).map(x=>Math.round(clamp(x+amount,0,255)).toString(16).padStart(2,'0')).join('')}
+function applyLetter(){paperColor=$('paperColor').value;let stage=$('stage');stage.style.setProperty('--letter',paperColor);stage.style.setProperty('--bg-mid',tone(paperColor,9));stage.style.setProperty('--bg-light',tone(paperColor,20))}
+$('material').onchange=()=>{material=+$('material').value;geometryDirty=true;viewDirty=true;draw()};
+$('starColor').oninput=()=>{starColor=hexRgb($('starColor').value).map(x=>x/255);viewDirty=true;draw()};
+$('paperColor').oninput=()=>{applyLetter();viewDirty=true;draw()};applyLetter();
+$('save').onclick=()=>{draw();const out=document.createElement('canvas');out.width=1080;out.height=1920;const g=out.getContext('2d');let gr=g.createRadialGradient(470,600,1,540,850,1200);gr.addColorStop(0,tone(paperColor,18));gr.addColorStop(1,paperColor);g.fillStyle=gr;g.fillRect(0,0,1080,1920);g.drawImage(canvas,0,285,1080,1350);
+ out.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='The-Weight-of-Light-Mold-'+edition+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');};
+reset(true,true);status();requestAnimationFrame(frame);
+
+</script></body></html>

@@ -2,7 +2,7 @@
 // title: 제목 / artist: 작가 / medium: 재료·형식 (목록에 작게, 비워도 돼요) / description: 상세 페이지 설명 (줄바꿈은 \n)
 // color: (선택) 트리 장식 색 — 비워두면 자동. 한 색 "#d1495b" / 여러 색 ["#a", "#b", "#c"] → 바깥 도형 안에 작은 도형이 겹겹이
 //        (앞에 적은 색이 바깥 = 가장 넓게 보여요)
-// shape: (선택) 장식 모양을 정하고 싶을 때 "circle"(전부 동그라미) / "square" / "diamond" — 비우면 자동. 겹마다 따로면 ["square", "circle"] (바깥부터)
+// shape: (선택) 장식 모양을 정하고 싶을 때 "circle"(전부 동그라미) / "square" / "diamond" — 비우면 자동. 겹마다 따로면 ["square", "circle"] / ["square", "diamond"] (바깥부터)
 // instagram: (선택) 작가 인스타 계정 — 계정 이름만 (예: instagram: "kim.sky") → 작품 상세 페이지 작가 이름 아래에 "@kim.sky" 로 나와요.
 //            @ 를 붙여도, 인스타 주소를 통째로 넣어도 괜찮아요. 여러 개면 ["a", "b"]. 비워두면 이름만 나와요. (링크는 아니고 글자로만)
 // site: (선택) 작품이 웹사이트일 때 — 바깥 주소("https://…") 또는 받은 HTML 을 sites/작품번호/index.html 로 넣고 "sites/05/index.html" 처럼 (파일 이름까지 — VS Code 미리보기에서도 보이게).
@@ -10,6 +10,8 @@
 // video: (선택) 영상 파일 — assets/videos/ 에 '작품번호.mp4' 로 (예: "assets/videos/05.mp4"). 상세 페이지 맨 위에서 재생되고, 이미지는 그 아래에 나와요.
 //        목록·카드·공유 이미지에는 영상 대신 images 의 첫 장이 쓰여요
 // poster: (선택) 영상 재생 전 화면(썸네일) 그림 — 비우면 영상 첫 장면
+// category: (선택) 작품 종류 — "Graphic"(비우면 이것) / "Interactive Web" / "Video". 목록 번호 옆과 상세 페이지 번호 줄 오른쪽에 나와요
+// size: (선택) 메인 목록 썸네일 크기 — 칸 폭 대비 0.6(작게) ~ 1(칸 가득). 비우면 자동
 // thumb: (선택) 목록·카드·공유에 쓸 대표 이미지 — 비우면 images 의 첫 장. 상세 페이지 순서와 대표 이미지를 따로 정하고 싶을 때
 // images: 이미지 파일들 (assets/images/works/ 에 '작품번호-순서.jpg' 로 — 예: 03-2.jpg = 3번 작품 두 번째 장) — 첫 번째가 목록 카드에 나오고, 상세 페이지에는 전부 나와요. 비워두면 빈 칸.
 // ⚠️ 순서를 바꾸지 마세요 — 카드 링크가 작품 번호(순서)로 작품을 찾아요. 새 작품은 맨 뒤에 추가해요.
@@ -28,6 +30,7 @@ const works = [
   {
     title: "드리밍크리스마스",
     artist: "niwa.jin",
+    category: "Interactive Web",
     instagram: "niwa.draws",
     color: ["#fcf4e4", "#234f45"], // 바깥 크림 · 안쪽 짙은 초록 (작가 페이지의 --cream · --pine)
     shape: "circle",
@@ -84,6 +87,7 @@ const works = [
   {
     title: "How to enjoy Christmas",
     artist: "이송민",
+    category: "Video & Graphic",
     instagram: ["sooooongmin", "eesoworks"],
     color: "#910519",
     description: "일상에서 쉽게 접할 수 있는 영수증을 모티브로, 크리스마스를 즐겁게 보내는 방법을 그래픽으로 풀어낸 카드입니다.\n\n포근한 잠옷 입기, 눈이 오기를 기다리기, 사랑하는 사람에게 마음을 전하기 등 크리스마스를 특별하게 만들어 줄 15가지 방법에 각각 가격을 매겨 하나의 영수증으로 구성했습니다.\n\n돈으로 살 수 없는 순간들에 가격을 매기는 유쾌한 상상을 통해, 일상 속 작은 행복의 가치를 담아내고자 했습니다.",
@@ -94,6 +98,7 @@ const works = [
   {
     title: "The Crystallography of Emotions",
     artist: "Yoonji",
+    size: 0.6, // 목록 썸네일 작게
     instagram: "oh0cre8club",
     color: "#b8bcc2",
     description: "크리스마스는 흔히 기쁨과 행복으로 표현되지만, 모든 사람이 크리스마스에 긍정적인 감정만을 느끼는 것은 아닙니다. 누군가에게는 희망과 기쁨이, 또 다른 누군가에게는 그리움이나 외로움, 공허함과 불안이 함께하는 날일 수 있습니다.\n\n이러한 다양한 감정이 물리적인 형태를 가진다면 어떤 모습일지 상상하며, 여섯 가지 감정을 각각의 결정으로 시각화했습니다. 감정의 특성을 결정의 형태와 구조에 반영하고, 질량과 경도, 투명도 등의 가상 물성을 부여하여 오래된 결정학 도감과 연구 기록의 형식으로 표현했습니다.\n\n긍정적인 감정뿐만 아니라 부정적인 감정 역시 저마다의 형태와 아름다움을 지니고 있으며, 크리스마스를 이루는 자연스러운 감정의 일부라는 이야기를 담고자 했습니다.",
@@ -103,6 +108,7 @@ const works = [
   {
     title: "Please Put the Gift in Here!",
     artist: "OiN0oJY",
+    size: 0.6, // 목록 썸네일 작게
     color: ["#AEDBCD", "#FFF0A8"], // 바깥 민트(선물 넣는 주머니) · 안쪽 밝은 노랑
     shape: ["square", "circle"],   // 민트 네모 안에 노랑 동그라미
     description: "트리, 리스, 굴뚝은 크리스마스를 대표하는 모티프입니다. 이 세 가지 요소를 익살스럽게 표현했습니다. 그중에서도 요즘은 보기 어려운 굴뚝에 집중해, 굴뚝이 막혀 선물을 두고 가지 못한 산타가 메모를 남긴 재미있는 상황을 그렸습니다.\n\n크리스마스에는 무엇이든 선물이 될 수 있습니다. Joy, Happiness, Pleasure, etc.\n어떤 선물이든 굴뚝으로 넣어 주세요!",
@@ -112,13 +118,40 @@ const works = [
   {
     title: "Three Textures of Christmas",
     artist: "은영",
+    size: 0.8, // 목록 썸네일 — 12번과 같은 크기
     color: ["#F4A6BA", "#719BC3"], // 바깥 밝은 핑크(크레용 트리) · 안쪽 파랑
     shape: "diamond",
     instagram: "ijjiljji",
     description: "포토샵과 일러스트레이터를 활용하여 서로 다른 표현 방식의 세 가지 비주얼을 제작했습니다. 각 작업은 동일한 주제를 다양한 스타일로 해석하며, 툴의 특성과 표현 기법을 적극적으로 활용해 완성했습니다.\n\nPattern / Stitch / Crayon\n\nSize : 100*140 mm",
     images: ["assets/images/works/11-2.jpg", "assets/images/works/11-3.jpg", "assets/images/works/11-1.jpg"],
   },
+  // 12 — 시트 12-24 제출
+  {
+    title: "크리스마스의 궤적",
+    artist: "김지원",
+    size: 0.8, // 목록 썸네일 — 11번과 같은 크기
+    instagram: "jjw_0010",
+    color: ["#FF1493", "#FFFFFF"], // 바깥 진한 핫핑크(색 요청: 핫핑쿠) · 안쪽 흰색
+    shape: ["square", "diamond"],  // 핫핑크 네모 안에 흰 마름모
+    description: "매년 크리스마스이브가 찾아오면 밤하늘에는 수많은 별빛과 함께 특별한 궤적이 그려집니다.\n\n크리스마스의 밤하늘을 가로지르는 루돌프의 여정을 상상하며, 점과 선, 별빛을 활용해 하나의 장면으로 구성했습니다. 반복되는 도트 패턴은 루돌프의 형태를 이루는 동시에 밤하늘의 반짝이는 빛을 표현하며, 자유롭게 흐르는 궤적은 선물을 전하러 떠나는 루돌프의 움직임을 나타냅니다.\n\n어두운 밤에도 누군가에게 작은 빛이 되어주는 루돌프처럼, 이 엽서가 소중한 사람들에게 따뜻한 마음과 반짝이는 순간을 전하기를 바랍니다.",
+    images: ["assets/images/works/12-1.jpg"],
+  },
+  // 13 — 시트에 같은 작품이 두 번 제출돼서(제목만 다름) 하나만 넣음. 인터랙티브 웹
+  {
+    title: "The Weight of Light / 빛의 무게",
+    artist: "INDEGOAID",
+    instagram: "indegoaid",
+    category: "Interactive Web",
+    color: "#B68B43", // 앤틱 골드
+    shape: "diamond",
+    description: "빛은 손으로 만질 수 없지만, 빛을 밝힌 밀랍은 녹고 굳으며 그 순간의 흔적을 남깁니다. 베들레헴의 별을 모티프로, 가상의 밀랍이 시간과 중력에 따라 입체적인 별의 형태를 이루는 과정을 구현했습니다. 관람자는 밀랍의 점도와 방울의 크기, 재질과 색을 조절하고 표면을 직접 조각하며 저마다 다른 별을 완성할 수 있습니다. 손에 잡히지 않는 빛을 물질의 형태로 기억하는 작업입니다.",
+    site: "sites/13/index.html", // 작가가 준 HTML 한 파일 (외부 연결·저장 없음 확인)
+    images: ["assets/images/works/13-1.jpg"], // 썸네일
+  },
 ];
 
 // 대표 이미지 (목록·카드 우표·공유 이미지) — thumb 가 있으면 그것, 없으면 images 첫 장
 const thumbOf = w => w.thumb || (w.images && w.images[0]) || "";
+
+// 작품 종류 — 안 적으면 Graphic
+const categoryOf = w => w.category || "Graphic";

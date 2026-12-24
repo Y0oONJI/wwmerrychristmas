@@ -23,7 +23,7 @@ body { background: var(--bg); display: flex; flex-direction: column; min-height:
   position: sticky;            /* 이미지를 내려도 글은 따라와요 */
   top: var(--header-h);
 }
-.detail .num { font-size: var(--fs-1); color: var(--sub); padding: var(--sp-3) var(--gutter); border-bottom: 1px solid var(--line); }
+.detail .num { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-1); color: var(--sub); padding: var(--sp-3) var(--gutter); border-bottom: 1px solid var(--line); } /* 번호 왼쪽 · 작품 종류 오른쪽 */
 .detail .body { padding: var(--sp-5) var(--gutter) var(--sp-7); }
 .detail .title { font-family: var(--font-title); font-size: var(--fs-5); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; word-break: keep-all; }
 .detail .artist { margin-top: var(--sp-3); font-family: var(--font-title); font-size: var(--fs-3); }

@@ -45,7 +45,7 @@ if (!w) {
   root.innerHTML = `
     <section class="text">
       <div class="text-inner">
-        <div class="num">${String(id).padStart(2, "0")}</div>
+        <div class="num"><span>${String(id).padStart(2, "0")}</span><span class="cat">${esc(categoryOf(w))}</span></div>
         <div class="body">
           <h1 class="title">${esc(w.title)}</h1>
           <p class="artist">${esc(w.artist)}</p>

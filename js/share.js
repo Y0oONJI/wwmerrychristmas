@@ -30,7 +30,8 @@ function drawOrnament(ctx, wi, cx, cy, size) {
   for (let inner = el.querySelector(":scope > .particle-in"); inner; inner = inner.querySelector(":scope > .particle-in")) {
     box *= parseFloat(inner.style.getPropertyValue("--k"));
     const shape = outer === "diamond" && shapeOf(inner) === "square" ? "diamond" : shapeOf(inner);
-    paint(shape, inner.style.getPropertyValue("--c"), box / (shape === "diamond" ? 0.8 : 1));
+    const own = shapeOf(inner) === "diamond" ? 0.75 : 1;   // 네모 안의 마름모는 조금 작게 (css/common.css 와 같은 값)
+    paint(shape, inner.style.getPropertyValue("--c"), box * own / (shape === "diamond" ? 0.8 : 1));
   }
 }
 

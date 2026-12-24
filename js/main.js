@@ -194,7 +194,8 @@ works.forEach((w, i) => {
   card.href = `work.html?id=${i + 1}`; // 누르면 상세 페이지로
   card.className = THUMB_GRAY ? "card fx-gray" : "card";
   card.id = `work-${i + 1}`;
-  card.style.setProperty("--w", (LOOSE.width[0] + r() * (LOOSE.width[1] - LOOSE.width[0])).toFixed(2));
+  const rolledW = LOOSE.width[0] + r() * (LOOSE.width[1] - LOOSE.width[0]); // 주사위는 늘 굴려요 (다른 값들이 그대로 있게)
+  card.style.setProperty("--w", (w.size || rolledW).toFixed(2)); // 작품에 size 를 적으면 그 크기로
   card.style.setProperty("--drop", (r() * LOOSE.drop).toFixed(2));
   card.style.justifySelf = ["start", "center", "end"][Math.floor(r() * 3)];
   const capRight = r() < 0.5;                                   // 이름표를 왼쪽/오른쪽 중 어디에
@@ -205,7 +206,7 @@ works.forEach((w, i) => {
       <span class="confetti ${corner}"></span>
     </div>
     <div class="caption${capRight ? " right" : ""}">
-      <span class="no">${String(i + 1).padStart(2, "0")}</span>
+      <span class="no">${String(i + 1).padStart(2, "0")} · ${esc(categoryOf(w))}</span>
       <span class="title">${esc(w.title)}</span>
       <span class="artist">${esc(w.artist)}</span>
     </div>`;

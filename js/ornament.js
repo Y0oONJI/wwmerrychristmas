@@ -49,7 +49,8 @@ function makeOrnamentShape(i) {
   let parent = el;
   inners.forEach((c, j) => {
     const inner = document.createElement("span");
-    const own = shapes[j + 1] === "circle" ? "circle" : shapes[j + 1] ? "square" : null; // 이 겹의 모양을 정했으면 (마름모 안의 네모 = 마름모)
+    const want = shapes[j + 1], rotated = el.classList.contains("p-diamond");  // 바깥이 마름모면 안쪽도 같이 45도 돌아가 있어요
+    const own = want === "circle" ? "circle" : want === "diamond" && !rotated ? "diamond" : want ? "square" : null; // 이 겹의 모양을 정했으면 (마름모 안의 네모 = 마름모)
     inner.className = `particle-in p-${own || (fixed ? (fixed === "circle" ? "circle" : "square") : shape)}`; // 모양을 정했으면 안쪽도 같은 모양 (마름모 안의 네모 = 같이 돌아가서 마름모)
     inner.style.setProperty("--c", c);
     inner.style.setProperty("--k", inners.length > 1 ? (j === 0 ? "0.7" : "0.6") : k); // 바깥 대비 크기
