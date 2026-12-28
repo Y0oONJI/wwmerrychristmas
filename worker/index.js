@@ -43,8 +43,9 @@ export default {
       return json({ error: "method not allowed" }, 405);
     }
 
-    // 영상 — 사파리·아이폰은 영상을 조각으로(Range: bytes=0-1 …) 달라고 해야 재생해요. 조각으로 잘라서 보내줘요
-    if (url.pathname.startsWith("/assets/videos/")) return serveVideo(request, env);
+    // 영상·음악 — 사파리·아이폰은 영상·소리를 조각으로(Range: bytes=0-1 …) 달라고 해야 재생해요. 조각으로 잘라서 보내줘요
+    // (작가 웹사이트 sites/ 안의 배경음악도 — 예: 15번 mp3)
+    if (url.pathname.startsWith("/assets/videos/") || /\.(mp3|m4a|aac|wav|ogg|oga|mp4|webm|mov)$/i.test(url.pathname)) return serveVideo(request, env);
 
     // 그 밖의 주소는 원래대로 (없는 페이지면 404)
     return env.ASSETS.fetch(request);
