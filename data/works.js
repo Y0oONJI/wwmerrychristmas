@@ -166,6 +166,16 @@ const works = [
       "assets/images/works/14-6.jpg",
     ],
   },
+  // 15 — 인터랙티브 웹. 작가가 보낸 mystery-santa 폴더를 그대로 sites/15/ 에 (안쪽 경로·파일 이름 그대로 — 작가 요청). 외부 연결·저장 없음 확인
+  {
+    title: "Mystery Santa (미스터리 산타)",
+    artist: "EUIJIN",
+    category: "Interactive Web",
+    color: ["#6D000A", "#00372A"], // 버건디 + 그린
+    description: "스노우맨이 들려주는 특별한 일화를 시작으로, 소중한 순간들을 하나씩 모아 크리스마스 트리를 밝히는 인터랙티브 웹디자인 작품입니다.\n\n미스터리 산타가 친구에게 목도리를 둘러주었던 것처럼, 작은 배려와 다정함이 모여 누군가의 겨울을 따뜻하게 녹여줄 수 있다는 메시지를 담았습니다.\n\n여러분의 겨울에도 작은 온기가 전해지길 바라며,\n즐거운 관람 되세요!",
+    site: "sites/15/index.html",
+    images: [1, 2, 3, 4, 5, 6].map(n => `assets/images/works/15-${n}.jpg`), // 작가가 준 개별 컷 순서대로 (첫 장이 썸네일)
+  },
 ];
 
 // 대표 이미지 (목록·카드 우표·공유 이미지) — thumb 가 있으면 그것, 없으면 images 첫 장
